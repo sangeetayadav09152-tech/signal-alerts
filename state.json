@@ -1,1 +1,8 @@
-{}
+{
+  "GOLD (futures)": "WAIT",
+  "EURUSD": "SELL",
+  "GBPUSD": "SELL",
+  "USDJPY": "BUY",
+  "BTCUSD": "SELL",
+  "ETHUSD": "WAIT"
+}
