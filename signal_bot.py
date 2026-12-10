@@ -3,6 +3,8 @@
 Every hour GitHub Actions runs this script. It checks 1-hour candles with
 EMA 9/21 + RSI + ATR (same rules as the Signal Desk app) and sends a Telegram
 message when the signal changes to BUY or SELL (or goes back to WAIT).
+On the very first run it also sends a short "bot started" message with the
+current signal of every market, so you can confirm Telegram works.
 
 Idea only, not financial advice. Test on a demo account.
 """
@@ -141,15 +143,19 @@ def main():
             state = json.load(f)
     except Exception:
         state = {}
+    first = not state
+    lines = []
     for name, ticker in MARKETS.items():
         try:
             res = analyze(fetch(ticker))
         except Exception as e:
             print(name, "error:", e)
+            lines.append(f"{name}: data nahi mila")
             continue
         if not res:
             continue
         sig = res["signal"]
+        lines.append(f"{name}: {sig}")
         prev = state.get(name)
         if sig in ("BUY", "SELL") and prev != sig:
             send(build_msg(name, res))
@@ -158,6 +164,12 @@ def main():
         state[name] = sig
     with open(STATE_FILE, "w") as f:
         json.dump(state, f, indent=2)
+    if first and lines:
+        send(
+            "\u2705 Signal bot chalu ho gaya. Abhi ka haal:\n"
+            + "\n".join(lines)
+            + "\n\nBUY ya SELL ka mauka banega toh yahan message aayega."
+        )
 
 
 if __name__ == "__main__":
