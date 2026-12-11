@@ -1,17 +1,16 @@
-"""Signal alerts bot v2 - multi-timeframe + SMC.
+"""Signal alerts bot v3 - har timeframe ka alag trend + alag trade idea.
 
-Har ghante GitHub Actions ye script chalata hai. Signal tabhi aata hai jab
-teeno timeframe agree karein:
+Teen alag profile (har ek mein bada -> medium -> chhota TF agree hona chahiye):
 
-  BADA  (4h): trend, EMA50 vs EMA200. Sirf trend ki direction mein trade.
-  MEDIUM(1h): SMC - market structure, liquidity sweep, Order Block, FVG
-              retest, premium/discount zone.
-  CHHOTA(15m): entry trigger - 15m structure break (CHoCH) + RSI confirm.
+  SWING    : trend Daily,  setup 4h,  trigger 1h   (lamba trade, bade target)
+  INTRADAY : trend 4h,     setup 1h,  trigger 15m  (kuch ghante se 1-2 din)
+  SCALP    : trend 1h,     setup 15m, trigger 5m   (chhota, jaldi ka trade)
 
-SL zone/sweep ke piche + ATR buffer. Target next liquidity (swing high/low),
-kam se kam 1:2, zyada se zyada 1:5. Message mein target ke aage ke levels
-bhi aate hain (agar price aur aage ja sakta hai).
-Saare markets ke signal ek saath bheje jate hain (best pehle). Trade ek hi lo.
+Trend = EMA50 vs EMA200. Setup = SMC (structure, liquidity sweep, Order Block,
+FVG retest, premium/discount). Trigger = structure break + RSI.
+SL zone/sweep ke piche + ATR buffer, target next liquidity (kam se kam 1:2),
+target ke aage ke levels bhi bataye jate hain (pips/points ke saath).
+Saare markets ke saare timeframe ka trend dashboard bhi aata hai (jab badle).
 
 Idea only, not financial advice. Pehle demo mein test karo.
 """
@@ -31,8 +30,19 @@ MARKETS = {
     "BTCUSD": "BTC-USD",
     "ETHUSD": "ETH-USD",
 }
+PROFILES = [
+    {"id": "SWING", "title": "SWING (bada TF)", "hi": "d1", "mid": "h4", "lo": "h1",
+     "labels": ("Daily", "4h", "1h"), "lo_secs": 3600, "cooldown": 24 * 3600,
+     "rr_cap": 10.0, "ext": 3, "hold": "Lamba trade hai (kuch din se hafte)."},
+    {"id": "INTRADAY", "title": "INTRADAY (medium TF)", "hi": "h4", "mid": "h1", "lo": "m15",
+     "labels": ("4h", "1h", "15m"), "lo_secs": 900, "cooldown": 12 * 3600,
+     "rr_cap": 5.0, "ext": 2, "hold": "Kuch ghante se 1-2 din ka trade."},
+    {"id": "SCALP", "title": "SCALP (chhota TF)", "hi": "h1", "mid": "m15", "lo": "m5",
+     "labels": ("1h", "15m", "5m"), "lo_secs": 300, "cooldown": 3 * 3600,
+     "rr_cap": 3.0, "ext": 2, "hold": "Chhota trade hai (kuch ghante), jaldi nikalna."},
+]
+FX_PIP = {"EURUSD": 1e-4, "GBPUSD": 1e-4, "USDJPY": 0.01, "GBPJPY": 0.01}
 STATE_FILE = "state.json"
-COOLDOWN = 12 * 3600  # same direction ka signal 12 ghante mein dobara nahi
 LAST_TELEGRAM = {"v": "not called"}
 
 
@@ -73,6 +83,17 @@ def resample_4h(rows):
             cur = [b, o, h, l, c]
     # aakhri bucket adhoora hota hai, isliye drop
     return [(b * 14400, o, h, l, c) for b, o, h, l, c in out]
+
+
+def load(ticker):
+    h1 = fetch(ticker, "1h", "3mo")
+    return {
+        "d1": fetch(ticker, "1d", "2y"),
+        "h4": resample_4h(h1),
+        "h1": h1,
+        "m15": fetch(ticker, "15m", "5d"),
+        "m5": fetch(ticker, "5m", "5d"),
+    }
 
 
 # ---------------------------------------------------------- indicators
@@ -171,11 +192,11 @@ def find_zones(rows, d):
     return zones
 
 
-def zone_touched(z, d, rows15, a):
+def zone_touched(z, d, rows_lo, a):
     _, lo, hi = z
     tol = 0.25 * a
-    recent = rows15[-8:]
-    last = rows15[-1][4]
+    recent = rows_lo[-8:]
+    last = rows_lo[-1][4]
     if d == "BUY":
         return min(r[3] for r in recent) <= hi + tol and last >= lo - tol and last - hi <= a
     return max(r[2] for r in recent) >= lo - tol and last <= hi + tol and lo - last <= a
@@ -199,9 +220,9 @@ def liquidity_sweep(rows, d):
     return best
 
 
-def trigger_15m(rows15, d):
-    sh, sl = swings(rows15, 2)
-    closes = [r[4] for r in rows15]
+def trigger(rows_lo, d):
+    sh, sl = swings(rows_lo, 2)
+    closes = [r[4] for r in rows_lo]
     rs = rsi(closes)
     if d == "BUY":
         if not sh:
@@ -216,10 +237,10 @@ def trigger_15m(rows15, d):
     return ok, rs
 
 
-def htf_trend(rows4):
-    if len(rows4) < 205:
+def htf_trend(rows):
+    if len(rows) < 205:
         return None
-    closes = [r[4] for r in rows4]
+    closes = [r[4] for r in rows]
     e50 = ema(closes, 50)[-1]
     e200 = ema(closes, 200)[-1]
     c = closes[-1]
@@ -230,46 +251,47 @@ def htf_trend(rows4):
     return None
 
 
+def trend_word(rows):
+    t = htf_trend(rows)
+    return "UP" if t == "BUY" else "DOWN" if t == "SELL" else "SIDE"
+
+
 # ------------------------------------------------------------ analysis
-def analyze(ticker):
-    r1 = fetch(ticker, "1h", "3mo")
-    r15 = fetch(ticker, "15m", "5d")
-    if len(r1) < 250 or len(r15) < 40:
+def find_setup(hi_rows, mid, lo_rows, prof):
+    if len(hi_rows) < 205 or len(mid) < 80 or len(lo_rows) < 40:
         return None
-    # market band/stale data
-    if time.time() - (r15[-1][0] + 900) > 3600:
+    # market band / purana data
+    if time.time() - (lo_rows[-1][0] + prof["lo_secs"]) > 4 * prof["lo_secs"]:
         return None
 
-    r4 = resample_4h(r1)
-    d = htf_trend(r4)
+    d = htf_trend(hi_rows)
     if not d:
         return None
 
-    a = atr(r1)
-    price = r15[-1][4]
-    closes1 = [r[4] for r in r1]
-    rs1 = rsi(closes1)
+    a = atr(mid)
+    price = lo_rows[-1][4]
+    rs_mid = rsi([r[4] for r in mid])
 
-    # medium TF
-    sw = liquidity_sweep(r1, d)
-    bias = structure_bias(r1)
+    # setup TF
+    sw = liquidity_sweep(mid, d)
+    bias = structure_bias(mid)
     if bias != d and sw is None:
         return None
-    if (d == "BUY" and rs1 > 68) or (d == "SELL" and rs1 < 32):
+    if (d == "BUY" and rs_mid > 68) or (d == "SELL" and rs_mid < 32):
         return None
-    hi = max(r[2] for r in r1[-60:])
-    lo = min(r[3] for r in r1[-60:])
+    hi = max(r[2] for r in mid[-60:])
+    lo = min(r[3] for r in mid[-60:])
     if hi <= lo:
         return None
     pos = (price - lo) / (hi - lo)  # 0 = discount, 1 = premium
     if (d == "BUY" and pos > 0.5) or (d == "SELL" and pos < 0.5):
         return None
-    zones = [z for z in find_zones(r1, d) if zone_touched(z, d, r15, a)]
+    zones = [z for z in find_zones(mid, d) if zone_touched(z, d, lo_rows, a)]
     if not zones:
         return None
 
-    # small TF
-    ok, rs15 = trigger_15m(r15, d)
+    # trigger TF
+    ok, rs_lo = trigger(lo_rows, d)
     if not ok:
         return None
 
@@ -286,18 +308,18 @@ def analyze(ticker):
     sl = price - sl_d if d == "BUY" else price + sl_d
 
     # target = next liquidity, kam se kam 1:2
-    sh1, sl1 = swings(r1)
-    sh4, sl4 = swings(r4)
+    sh_m, sl_m = swings(mid)
+    sh_h, sl_h = swings(hi_rows)
     target = None
     if d == "BUY":
-        levels = sorted(p for _, p in sh1 + sh4 if p > price)
+        levels = sorted(p for _, p in sh_m + sh_h if p > price)
         for p in levels:
             if p - price >= 2 * sl_d:
                 target = p
                 break
         dist = (target - price) if target else 0
     else:
-        levels = sorted((p for _, p in sl1 + sl4 if p < price), reverse=True)
+        levels = sorted((p for _, p in sl_m + sl_h if p < price), reverse=True)
         for p in levels:
             if price - p >= 2 * sl_d:
                 target = p
@@ -305,13 +327,13 @@ def analyze(ticker):
         dist = (price - target) if target else 0
     if not target:
         return None
-    rr = min(dist / sl_d, 5.0)
+    rr = min(dist / sl_d, prof["rr_cap"])
     tp1 = price + 2 * sl_d if d == "BUY" else price - 2 * sl_d
     tp2 = None
     if rr >= 3:
         tp2 = price + rr * sl_d if d == "BUY" else price - rr * sl_d
 
-    # target ke aage ke liquidity levels (agar price aur aage ja sakta hai)
+    # target ke aage ke liquidity levels
     ref = tp2 if tp2 is not None else tp1
     ext = []
     for p in levels:
@@ -321,7 +343,7 @@ def analyze(ticker):
         if ext and abs(p - ext[-1]) < 0.5 * sl_d:
             continue
         ext.append(p)
-        if len(ext) == 2:
+        if len(ext) == prof["ext"]:
             break
 
     extras = []
@@ -336,22 +358,10 @@ def analyze(ticker):
     grade = "A" if len(extras) >= 2 else "B"
 
     return {
-        "signal": d,
-        "price": price,
-        "sl": sl,
-        "sl_d": sl_d,
-        "tp1": tp1,
-        "tp2": tp2,
-        "rr": rr,
-        "ext": ext,
-        "strong": bias == d,
-        "grade": grade,
-        "zones": [z[0] for z in zones],
-        "sweep": sw is not None,
-        "extras": extras,
-        "rsi1": rs1,
-        "rsi15": rs15,
-        "bias": bias,
+        "signal": d, "price": price, "sl": sl, "sl_d": sl_d, "tp1": tp1, "tp2": tp2,
+        "rr": rr, "ext": ext, "strong": bias == d, "grade": grade,
+        "zones": [z[0] for z in zones], "sweep": sw is not None,
+        "rsi_mid": rs_mid, "rsi_lo": rs_lo, "bias": bias, "prof": prof,
     }
 
 
@@ -361,11 +371,21 @@ def fmt(price, v):
     return f"{v:.{dec}f}"
 
 
+def dist_txt(name, dist):
+    dist = abs(dist)
+    if name in FX_PIP:
+        return f"{dist / FX_PIP[name]:,.0f} pips"
+    if name.startswith("GOLD"):
+        return f"{dist:,.0f} points"
+    return f"${dist:,.0f}"
+
+
 def build_msg(name, r):
     p = r["price"]
+    prof = r["prof"]
+    l_hi, l_mid, l_lo = prof["labels"]
     buy = r["signal"] == "BUY"
     icon = "\U0001F7E2" if buy else "\U0001F534"
-    up = "uptrend" if buy else "downtrend"
     structure = (
         "structure " + ("bullish" if buy else "bearish")
         if r["bias"] == r["signal"]
@@ -376,25 +396,28 @@ def build_msg(name, r):
         med += ", liquidity sweep hui"
     lines = [
         f"{icon} {r['signal']} signal: {name}  [Grade {r['grade']}]",
+        f"Type: {prof['title']}",
         "",
-        f"BADA TF (4h): {up}, EMA50 {'>' if buy else '<'} EMA200",
-        f"MEDIUM TF (1h): {med}",
-        f"CHHOTA TF (15m): structure break, entry trigger (RSI {r['rsi15']:.0f})",
+        f"TREND ({l_hi}): {'uptrend' if buy else 'downtrend'}, EMA50 {'>' if buy else '<'} EMA200",
+        f"SETUP ({l_mid}): {med}",
+        f"TRIGGER ({l_lo}): structure break, entry confirm (RSI {r['rsi_lo']:.0f})",
         "",
         f"Entry (Yahoo): {fmt(p, p)}",
-        f"Stop loss: {fmt(p, r['sl'])}  ({fmt(p, r['sl_d'])} door)",
-        f"TP1 (1:2): {fmt(p, r['tp1'])}  -> yahan aadhi position band karo, SL entry pe le aao",
+        f"Stop loss: {fmt(p, r['sl'])}  ({dist_txt(name, r['sl_d'])})",
+        f"TP1 (1:2): {fmt(p, r['tp1'])}  (+{dist_txt(name, r['tp1'] - p)}) -> aadhi position band karo, SL entry pe le aao",
     ]
     if r["tp2"] is not None:
-        lines.append(f"TP2 (1:{r['rr']:.1f}): {fmt(p, r['tp2'])}  (next liquidity)")
-    lines.append(f"RSI 1h: {r['rsi1']:.0f}")
+        lines.append(
+            f"TP2 (1:{r['rr']:.1f}): {fmt(p, r['tp2'])}  (+{dist_txt(name, r['tp2'] - p)}, next liquidity)"
+        )
+    lines.append(prof["hold"])
 
     lines.append("")
     way = "upar" if buy else "neeche"
     if r["ext"]:
         lines.append(f"AAGE KA RASTA (target ke baad, {way} ke levels):")
         for i, lv in enumerate(r["ext"], 1):
-            lines.append(f"  Level {i}: {fmt(p, lv)}")
+            lines.append(f"  Level {i}: {fmt(p, lv)}  (entry se {dist_txt(name, lv - p)})")
         if r["strong"]:
             lines.append(
                 "Trend strong hai, to aage jaane ki chance hai. TP2 (ya TP1) pe SL peeche "
@@ -406,9 +429,7 @@ def build_msg(name, r):
                 "Aage ke ye levels sirf dhyan ke liye hain."
             )
     else:
-        lines.append(
-            "Target ke aage koi saaf liquidity level nahi dikha, target pe poora nikal lo."
-        )
+        lines.append("Target ke aage koi saaf liquidity level nahi dikha, target pe poora nikal lo.")
     lines.append("(Ye guarantee nahi, sirf agle levels hain.)")
 
     lines.append("")
@@ -435,7 +456,7 @@ def send(text):
     try:
         r = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
-            data={"chat_id": chat, "text": text},
+            data={"chat_id": chat, "text": text[:4000]},
             timeout=30,
         )
         LAST_TELEGRAM["v"] = f"{r.status_code} {r.text[:60]} | {info}"
@@ -454,46 +475,72 @@ def main():
     now = int(time.time())
 
     cands = []
+    dash_lines = []
+    dash_key = []
     for name, ticker in MARKETS.items():
         try:
-            res = analyze(ticker)
+            data = load(ticker)
         except Exception as e:
             print(name, "error:", e)
             continue
-        if not res:
-            print(name, "no setup")
-            continue
-        prev = state.get(name)
-        if (
-            isinstance(prev, dict)
-            and prev.get("sig") == res["signal"]
-            and now - prev.get("ts", 0) < COOLDOWN
-        ):
-            print(name, "cooldown")
-            continue
-        res["name"] = name
-        cands.append(res)
+        tw = {k: trend_word(data[k]) for k in ("d1", "h4", "h1", "m15")}
+        dash_lines.append(
+            f"{name}: Daily {tw['d1']} | 4h {tw['h4']} | 1h {tw['h1']} | 15m {tw['m15']}"
+        )
+        dash_key.append(f"{name}:{tw['d1']}{tw['h4']}{tw['h1']}")
+        for prof in PROFILES:
+            try:
+                res = find_setup(data[prof["hi"]], data[prof["mid"]], data[prof["lo"]], prof)
+            except Exception as e:
+                print(name, prof["id"], "error:", e)
+                continue
+            if not res:
+                continue
+            key = f"{name}|{prof['id']}"
+            prev = state.get(key)
+            if (
+                isinstance(prev, dict)
+                and prev.get("sig") == res["signal"]
+                and now - prev.get("ts", 0) < prof["cooldown"]
+            ):
+                continue
+            res["name"] = name
+            res["key"] = key
+            cands.append(res)
+
+    # trend dashboard: jab bhi bada/medium trend badle
+    dkey = "|".join(dash_key)
+    if dash_lines and state.get("_dashkey") != dkey:
+        send(
+            "\U0001F4C8 TREND DASHBOARD (har timeframe ka trend)\n\n"
+            + "\n".join(dash_lines)
+            + "\n\nUP = uptrend, DOWN = downtrend, SIDE = saaf trend nahi."
+            + "\nSignal tabhi aata hai jab teeno level agree karein."
+        )
+        state["_dashkey"] = dkey
 
     # saare signal ek saath, sabse achha pehle
     cands.sort(key=lambda r: (r["grade"] == "A", r["rr"]), reverse=True)
     if len(cands) > 1:
         send(
             f"\U0001F4CA Is round mein {len(cands)} signal: "
-            + ", ".join(f"{r['name']} {r['signal']} ({r['grade']})" for r in cands)
-            + f".\nSabse achha: {cands[0]['name']}. Detail neeche."
+            + ", ".join(
+                f"{r['name']} {r['signal']} {r['prof']['id']} ({r['grade']})" for r in cands
+            )
+            + f".\nSabse achha: {cands[0]['name']} {cands[0]['prof']['id']}. Detail neeche."
         )
     for r in cands:
         send(build_msg(r["name"], r))
-        state[r["name"]] = {"sig": r["signal"], "ts": now}
+        state[r["key"]] = {"sig": r["signal"], "ts": now}
 
-    if "_v2" not in state:
+    if "_v3" not in state:
         send(
-            "\u2705 Signal bot v2 chalu ho gaya (multi-timeframe + SMC).\n"
-            "Ab signal tabhi aayega jab 4h trend, 1h SMC setup aur 15m trigger teeno "
-            "agree karein. Signal kam aayenge, lekin quality wale. "
-            "Koi bhi bot 100% sahi nahi hota, demo mein test karo."
+            "\u2705 Signal bot v3 chalu ho gaya.\n"
+            "Ab har market ke liye 3 alag type ke signal: SWING (bada), INTRADAY (medium), "
+            "SCALP (chhota). Har ek mein trend, setup aur trigger teeno agree hone chahiye. "
+            "Signal kam aayenge, lekin quality wale. Koi bhi bot 100% sahi nahi hota, demo mein test karo."
         )
-        state["_v2"] = True
+        state["_v3"] = True
     if LAST_TELEGRAM["v"] != "not called":
         state["_telegram"] = LAST_TELEGRAM["v"]
     with open(STATE_FILE, "w") as f:
