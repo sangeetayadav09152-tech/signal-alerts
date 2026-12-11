@@ -9,7 +9,8 @@ teeno timeframe agree karein:
   CHHOTA(15m): entry trigger - 15m structure break (CHoCH) + RSI confirm.
 
 SL zone/sweep ke piche + ATR buffer. Target next liquidity (swing high/low),
-kam se kam 1:2, zyada se zyada 1:5.
+kam se kam 1:2, zyada se zyada 1:5. Message mein target ke aage ke levels
+bhi aate hain (agar price aur aage ja sakta hai).
 Saare markets ke signal ek saath bheje jate hain (best pehle). Trade ek hi lo.
 
 Idea only, not financial advice. Pehle demo mein test karo.
@@ -310,6 +311,19 @@ def analyze(ticker):
     if rr >= 3:
         tp2 = price + rr * sl_d if d == "BUY" else price - rr * sl_d
 
+    # target ke aage ke liquidity levels (agar price aur aage ja sakta hai)
+    ref = tp2 if tp2 is not None else tp1
+    ext = []
+    for p in levels:
+        beyond = p > ref + 0.3 * sl_d if d == "BUY" else p < ref - 0.3 * sl_d
+        if not beyond:
+            continue
+        if ext and abs(p - ext[-1]) < 0.5 * sl_d:
+            continue
+        ext.append(p)
+        if len(ext) == 2:
+            break
+
     extras = []
     if sw is not None:
         extras.append("liquidity sweep")
@@ -329,6 +343,8 @@ def analyze(ticker):
         "tp1": tp1,
         "tp2": tp2,
         "rr": rr,
+        "ext": ext,
+        "strong": bias == d,
         "grade": grade,
         "zones": [z[0] for z in zones],
         "sweep": sw is not None,
@@ -372,6 +388,29 @@ def build_msg(name, r):
     if r["tp2"] is not None:
         lines.append(f"TP2 (1:{r['rr']:.1f}): {fmt(p, r['tp2'])}  (next liquidity)")
     lines.append(f"RSI 1h: {r['rsi1']:.0f}")
+
+    lines.append("")
+    way = "upar" if buy else "neeche"
+    if r["ext"]:
+        lines.append(f"AAGE KA RASTA (target ke baad, {way} ke levels):")
+        for i, lv in enumerate(r["ext"], 1):
+            lines.append(f"  Level {i}: {fmt(p, lv)}")
+        if r["strong"]:
+            lines.append(
+                "Trend strong hai, to aage jaane ki chance hai. TP2 (ya TP1) pe SL peeche "
+                "le aao aur bacha hissa Level 1 tak chhod do. Ya pullback aaye to naya trade lo."
+            )
+        else:
+            lines.append(
+                "Trend itna strong nahi hai, to target pe poora nikalna better hai. "
+                "Aage ke ye levels sirf dhyan ke liye hain."
+            )
+    else:
+        lines.append(
+            "Target ke aage koi saaf liquidity level nahi dikha, target pe poora nikal lo."
+        )
+    lines.append("(Ye guarantee nahi, sirf agle levels hain.)")
+
     lines.append("")
     lines.append(
         "XM ka price alag ho toh XM ke current price se utni hi doori pe SL/TP lagao. "
