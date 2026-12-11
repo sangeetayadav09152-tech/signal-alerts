@@ -11,8 +11,9 @@ Trend = EMA50 vs EMA200. Setup = SMC (structure, liquidity sweep, Order Block,
 FVG retest, premium/discount). Trigger = structure break + RSI.
 SL zone/sweep ke piche + ATR buffer, target next liquidity (kam se kam 1:2),
 target ke aage ke levels bhi bataye jate hain (pips/points ke saath).
-Saare markets ke saare timeframe ka trend dashboard bhi aata hai (jab badle).
+Trend dashboard sirf tab aata hai jab Weekly/Daily/4h trend badle (12 ghante mein max 1).
 backtest.py: purane data pe rules ka test (backtest_request.txt se chalta hai).
+Har signal ke saath uske type ka backtest result bhi likha aata hai.
 
 Idea only, not financial advice. Pehle demo mein test karo.
 """
@@ -36,22 +37,27 @@ PROFILES = [
     {"id": "WEEKLY", "short": "Weekly", "title": "WEEKLY SIGNAL (bahut bada trade)",
      "hi": "w1", "mid": "d1", "lo": "h4", "labels": ("Weekly", "Daily", "4h"),
      "lo_secs": 14400, "cooldown": 7 * 86400, "rr_cap": 15.0, "ext": 3,
-     "hold": "Bahut lamba trade hai (hafte se mahine tak)."},
+     "hold": "Bahut lamba trade hai (hafte se mahine tak).",
+     "bt": "KAMZOR (win 24%, avg -0.23R). Sirf demo mein, paisa mat lagao."},
     {"id": "DAILY", "short": "Daily", "title": "DAILY SIGNAL (bada trade)",
      "hi": "d1", "mid": "h4", "lo": "h1", "labels": ("Daily", "4h", "1h"),
      "lo_secs": 3600, "cooldown": 24 * 3600, "rr_cap": 10.0, "ext": 3,
-     "hold": "Lamba trade hai (kuch din se hafte)."},
+     "hold": "Lamba trade hai (kuch din se hafte).",
+     "bt": "break-even ke aas paas (win 32%, avg -0.03R). Bahut bharosa mat karo."},
     {"id": "H4", "short": "4 Hour", "title": "4 HOUR SIGNAL (medium trade)",
      "hi": "h4", "mid": "h1", "lo": "m15", "labels": ("4h", "1h", "15m"),
      "lo_secs": 900, "cooldown": 12 * 3600, "rr_cap": 5.0, "ext": 2,
-     "hold": "Kuch ghante se 1-2 din ka trade."},
+     "hold": "Kuch ghante se 1-2 din ka trade.",
+     "bt": "thoda fayde mein (win 36%, avg +0.12R), spread ke baad kam ho sakta hai."},
     {"id": "M15", "short": "15 Minute", "title": "15 MINUTE SIGNAL (chhota trade)",
      "hi": "h1", "mid": "m15", "lo": "m5", "labels": ("1h", "15m", "5m"),
      "lo_secs": 300, "cooldown": 3 * 3600, "rr_cap": 3.0, "ext": 2,
-     "hold": "Chhota trade hai (kuch ghante), jaldi nikalna."},
+     "hold": "Chhota trade hai (kuch ghante), jaldi nikalna.",
+     "bt": "thoda fayde mein (win 37%, avg +0.12R), lekin sirf 60 din ka data, spread ke baad kam ho sakta hai."},
 ]
 FX_PIP = {"EURUSD": 1e-4, "GBPUSD": 1e-4, "USDJPY": 0.01, "GBPJPY": 0.01}
 STATE_FILE = "state.json"
+DASH_GAP = 12 * 3600  # dashboard 12 ghante mein max ek baar
 LAST_TELEGRAM = {"v": "not called"}
 
 
@@ -426,6 +432,7 @@ def build_msg(name, r):
             f"TP2 (1:{r['rr']:.1f}): {fmt(p, r['tp2'])}  (+{dist_txt(name, r['tp2'] - p)}, next liquidity)"
         )
     lines.append(prof["hold"])
+    lines.append("Backtest: " + prof["bt"])
 
     lines.append("")
     way = "upar" if buy else "neeche"
@@ -511,7 +518,8 @@ def main():
             f"{name}: Weekly {tw['w1']} | Daily {tw['d1']} | 4h {tw['h4']} | "
             f"1h {tw['h1']} | 15m {tw['m15']}"
         )
-        dash_key.append(f"{name}:{tw['w1']}{tw['d1']}{tw['h4']}{tw['h1']}")
+        # chhote timeframe (1h, 15m) bar-bar badalte hain, isliye key mein nahi
+        dash_key.append(f"{name}:{tw['w1']}{tw['d1']}{tw['h4']}")
         for prof in PROFILES:
             try:
                 res = find_setup(data[prof["hi"]], data[prof["mid"]], data[prof["lo"]], prof)
@@ -532,16 +540,21 @@ def main():
             res["key"] = key
             cands.append(res)
 
-    # trend dashboard: jab bhi bada/medium trend badle
+    # trend dashboard: sirf bada trend badle tab, aur 12 ghante mein max ek baar
     dkey = "|".join(dash_key)
-    if dash_lines and state.get("_dashkey") != dkey:
-        send(
-            "\U0001F4C8 TREND DASHBOARD (har timeframe ka trend)\n\n"
-            + "\n".join(dash_lines)
-            + "\n\nUP = uptrend, DOWN = downtrend, SIDE = saaf trend nahi."
-            + "\nSignal tabhi aata hai jab teeno level agree karein."
-        )
-        state["_dashkey"] = dkey
+    if dash_lines:
+        if "_dashts" not in state:
+            state["_dashkey"] = dkey
+            state["_dashts"] = now
+        elif state.get("_dashkey") != dkey and now - state["_dashts"] >= DASH_GAP:
+            send(
+                "\U0001F4C8 TREND DASHBOARD (bada trend badla)\n\n"
+                + "\n".join(dash_lines)
+                + "\n\nUP = uptrend, DOWN = downtrend, SIDE = saaf trend nahi."
+                + "\nSignal tabhi aata hai jab teeno level agree karein."
+            )
+            state["_dashkey"] = dkey
+            state["_dashts"] = now
 
     # saare signal ek saath, sabse achha pehle
     cands.sort(key=lambda r: (r["grade"] == "A", r["rr"]), reverse=True)
