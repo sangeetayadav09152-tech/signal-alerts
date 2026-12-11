@@ -12,6 +12,7 @@ FVG retest, premium/discount). Trigger = structure break + RSI.
 SL zone/sweep ke piche + ATR buffer, target next liquidity (kam se kam 1:2),
 target ke aage ke levels bhi bataye jate hain (pips/points ke saath).
 Saare markets ke saare timeframe ka trend dashboard bhi aata hai (jab badle).
+backtest.py: purane data pe rules ka test (backtest_request.txt se chalta hai).
 
 Idea only, not financial advice. Pehle demo mein test karo.
 """
@@ -487,6 +488,14 @@ def main():
     except Exception:
         state = {}
     now = int(time.time())
+
+    # backtest (sirf jab backtest_request.txt naya ho)
+    try:
+        import backtest
+
+        backtest.maybe_run(state, send)
+    except Exception as e:
+        print("backtest error:", e)
 
     cands = []
     dash_lines = []
