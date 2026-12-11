@@ -10,8 +10,7 @@ teeno timeframe agree karein:
 
 SL zone/sweep ke piche + ATR buffer. Target next liquidity (swing high/low),
 kam se kam 1:2, zyada se zyada 1:5.
-Ek hi idea ke correlated markets (jaise EURUSD + GBPUSD + GOLD) mein sirf
-best ek signal bheja jata hai.
+Saare markets ke signal ek saath bheje jate hain (best pehle). Trade ek hi lo.
 
 Idea only, not financial advice. Pehle demo mein test karo.
 """
@@ -26,6 +25,7 @@ MARKETS = {
     "GOLD (futures)": "GC=F",
     "EURUSD": "EURUSD=X",
     "GBPUSD": "GBPUSD=X",
+    "GBPJPY": "GBPJPY=X",
     "USDJPY": "USDJPY=X",
     "BTCUSD": "BTC-USD",
     "ETHUSD": "ETH-USD",
@@ -345,17 +345,7 @@ def fmt(price, v):
     return f"{v:.{dec}f}"
 
 
-def group_key(name, sig):
-    if name in ("GOLD (futures)", "EURUSD", "GBPUSD"):
-        return ("USD", "USD_DOWN" if sig == "BUY" else "USD_UP")
-    if name == "USDJPY":
-        return ("USD", "USD_UP" if sig == "BUY" else "USD_DOWN")
-    if name in ("BTCUSD", "ETHUSD"):
-        return ("CRYPTO", sig)
-    return ("SOLO", name)
-
-
-def build_msg(name, r, same_idea):
+def build_msg(name, r):
     p = r["price"]
     buy = r["signal"] == "BUY"
     icon = "\U0001F7E2" if buy else "\U0001F534"
@@ -382,12 +372,6 @@ def build_msg(name, r, same_idea):
     if r["tp2"] is not None:
         lines.append(f"TP2 (1:{r['rr']:.1f}): {fmt(p, r['tp2'])}  (next liquidity)")
     lines.append(f"RSI 1h: {r['rsi1']:.0f}")
-    if same_idea:
-        lines.append("")
-        lines.append(
-            "Ek hi idea ke baaki markets: " + ", ".join(same_idea)
-            + ". Inme alag trade mat lo, risk double ho jata hai."
-        )
     lines.append("")
     lines.append(
         "XM ka price alag ho toh XM ke current price se utni hi doori pe SL/TP lagao. "
@@ -451,16 +435,17 @@ def main():
         res["name"] = name
         cands.append(res)
 
-    # correlated markets: har idea mein sirf best signal
-    groups = {}
+    # saare signal ek saath, sabse achha pehle
+    cands.sort(key=lambda r: (r["grade"] == "A", r["rr"]), reverse=True)
+    if len(cands) > 1:
+        send(
+            f"\U0001F4CA Is round mein {len(cands)} signal: "
+            + ", ".join(f"{r['name']} {r['signal']} ({r['grade']})" for r in cands)
+            + f".\nSabse achha: {cands[0]['name']}. Detail neeche."
+        )
     for r in cands:
-        groups.setdefault(group_key(r["name"], r["signal"]), []).append(r)
-    for items in groups.values():
-        items.sort(key=lambda r: (r["grade"] == "A", r["rr"]), reverse=True)
-        best = items[0]
-        others = [r["name"] for r in items[1:]]
-        send(build_msg(best["name"], best, others))
-        state[best["name"]] = {"sig": best["signal"], "ts": now}
+        send(build_msg(r["name"], r))
+        state[r["name"]] = {"sig": r["signal"], "ts": now}
 
     if "_v2" not in state:
         send(
