@@ -1,1 +1,9 @@
-{}
+{
+  "GOLD (futures)": "SELL",
+  "EURUSD": "SELL",
+  "GBPUSD": "SELL",
+  "USDJPY": "WAIT",
+  "BTCUSD": "SELL",
+  "ETHUSD": "SELL",
+  "_telegram": "not sent: raw_token_len=10 token_ok=False chat_ok=True"
+}
