@@ -6,11 +6,13 @@ message when the signal changes to BUY or SELL (or goes back to WAIT).
 On the very first run it also sends a short "bot started" message with the
 current signal of every market, so you can confirm Telegram works.
 The result of the last Telegram call is saved in state.json (key _telegram).
+The token is picked out of the secret with a pattern, so extra pasted text is ignored.
 
 Idea only, not financial advice. Test on a demo account.
 """
 import json
 import os
+import re
 
 import requests
 
@@ -125,11 +127,16 @@ def build_msg(name, res):
 
 
 def send(text):
-    token = (os.environ.get("TELEGRAM_TOKEN") or "").strip()
-    chat = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+    raw_token = os.environ.get("TELEGRAM_TOKEN") or ""
+    raw_chat = os.environ.get("TELEGRAM_CHAT_ID") or ""
+    m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", raw_token)
+    c = re.search(r"-?\d+", raw_chat)
+    token = m.group(0) if m else ""
+    chat = c.group(0) if c else ""
+    info = f"raw_token_len={len(raw_token)} token_ok={bool(token)} chat_ok={bool(chat)}"
     print(text)
     if not token or not chat:
-        LAST_TELEGRAM["v"] = "secret missing: token=%s chat=%s" % (bool(token), bool(chat))
+        LAST_TELEGRAM["v"] = "not sent: " + info
         print(LAST_TELEGRAM["v"])
         return
     try:
@@ -138,9 +145,9 @@ def send(text):
             data={"chat_id": chat, "text": text},
             timeout=30,
         )
-        LAST_TELEGRAM["v"] = f"{r.status_code} {r.text[:150]}"
+        LAST_TELEGRAM["v"] = f"{r.status_code} {r.text[:120]} | {info}"
     except Exception as e:
-        LAST_TELEGRAM["v"] = "request failed: " + type(e).__name__
+        LAST_TELEGRAM["v"] = "request failed: " + type(e).__name__ + " | " + info
     print("Telegram:", LAST_TELEGRAM["v"])
 
 
