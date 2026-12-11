@@ -6,9 +6,10 @@
   "BTCUSD": "SELL",
   "ETHUSD": "WAIT",
   "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":20,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
-  "_dashkey": "GOLD (futures):UPDOWNDOWNSIDE|EURUSD:SIDEDOWNDOWNDOWN|GBPUSD:SIDEDOWNDOWNDOWN|GBPJPY:UPDOWNDOWNSIDE|USDJPY:UPUPUPUP|BTCUSD:SIDEDOWNDOWNDOWN|ETHUSD:DOWNDOWNDOWNDOWN",
+  "_dashkey": "GOLD (futures):UPDOWNDOWN|EURUSD:SIDEDOWNDOWN|GBPUSD:SIDEDOWNDOWN|GBPJPY:UPDOWNDOWN|USDJPY:UPUPUP|BTCUSD:SIDEDOWNDOWN|ETHUSD:DOWNDOWNDOWN",
   "_v3": true,
   "_bt_done": "run1",
   "_bt_result": "\ud83e\uddea BACKTEST RESULT (purana data pe test)\n1:2 target pe break-even win rate = 33%. Isse upar matlab strategy fayde mein rahi.\n\nWEEKLY: 62 trade, win 24%, avg -0.23R, total -14.5R | Grade A: 38 trade, -0.05R\nDAILY: 361 trade, win 32%, avg -0.03R, total -9.9R | Grade A: 258 trade, -0.03R\nH4: 99 trade, win 36%, avg +0.12R, total +11.7R | Grade A: 64 trade, +0.02R\nM15: 342 trade, win 37%, avg +0.12R, total +39.9R | Grade A: 221 trade, +0.08R\n\nMarket-wise (trade / win% / total R):\nGOLD (futures) WEEKLY: 8 / 25% / -2.0R\nGOLD (futures) DAILY: 49 / 37% / +7.3R\nGOLD (futures) H4: 12 / 25% / -3.0R\nGOLD (futures) M15: 40 / 41% / +10.0R\nEURUSD WEEKLY: 10 / 22% / -3.6R\nEURUSD DAILY: 55 / 24% / -16.0R\nEURUSD H4: 13 / 42% / +4.8R\nEURUSD M15: 41 / 36% / +3.9R\nGBPUSD WEEKLY: 9 / 33% / +0.0R\nGBPUSD DAILY: 67 / 34% / +2.0R\nGBPUSD H4: 14 / 36% / +1.0R\nGBPUSD M15: 48 / 40% / +8.9R\nGBPJPY WEEKLY: 8 / 40% / +3.3R\nGBPJPY DAILY: 39 / 44% / +12.0R\nGBPJPY H4: 16 / 31% / -1.0R\nGBPJPY M15: 42 / 29% / -6.0R\nUSDJPY WEEKLY: 8 / 43% / +3.0R\nUSDJPY DAILY: 40 / 26% / -4.4R\nUSDJPY H4: 10 / 33% / -0.1R\nUSDJPY M15: 37 / 32% / -1.0R\nBTCUSD WEEKLY: 10 / 11% / -6.5R\nBTCUSD DAILY: 57 / 32% / -3.0R\nBTCUSD H4: 15 / 47% / +6.0R\nBTCUSD M15: 67 / 34% / +1.2R\nETHUSD WEEKLY: 9 / 0% / -8.7R\nETHUSD DAILY: 54 / 28% / -7.7R\nETHUSD H4: 19 / 39% / +4.0R\nETHUSD M15: 67 / 45% / +23.0R\n\nDhyan: spread aur slippage count nahi hue. 15m/5m ka data sirf pichhle 60 din ka hai, to us result pe zyada bharosa mat karo. R = SL ka size.",
-  "_v4": true
+  "_v4": true,
+  "_dashts": 1797009353
 }
