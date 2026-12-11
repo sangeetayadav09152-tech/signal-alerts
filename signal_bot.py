@@ -1,10 +1,11 @@
-"""Signal alerts bot v3 - har timeframe ka alag trend + alag trade idea.
+"""Signal alerts bot v4 - Weekly / Daily / 4 Hour / 15 Minute signal alag-alag.
 
-Teen alag profile (har ek mein bada -> medium -> chhota TF agree hona chahiye):
+Har signal mein bada -> medium -> chhota timeframe teeno agree hona chahiye:
 
-  SWING    : trend Daily,  setup 4h,  trigger 1h   (lamba trade, bade target)
-  INTRADAY : trend 4h,     setup 1h,  trigger 15m  (kuch ghante se 1-2 din)
-  SCALP    : trend 1h,     setup 15m, trigger 5m   (chhota, jaldi ka trade)
+  WEEKLY SIGNAL   : trend Weekly, setup Daily, trigger 4h   (bahut lamba trade)
+  DAILY SIGNAL    : trend Daily,  setup 4h,    trigger 1h   (lamba trade)
+  4 HOUR SIGNAL   : trend 4h,     setup 1h,    trigger 15m  (kuch ghante se 1-2 din)
+  15 MINUTE SIGNAL: trend 1h,     setup 15m,   trigger 5m   (chhota, jaldi ka trade)
 
 Trend = EMA50 vs EMA200. Setup = SMC (structure, liquidity sweep, Order Block,
 FVG retest, premium/discount). Trigger = structure break + RSI.
@@ -31,15 +32,22 @@ MARKETS = {
     "ETHUSD": "ETH-USD",
 }
 PROFILES = [
-    {"id": "SWING", "title": "SWING (bada TF)", "hi": "d1", "mid": "h4", "lo": "h1",
-     "labels": ("Daily", "4h", "1h"), "lo_secs": 3600, "cooldown": 24 * 3600,
-     "rr_cap": 10.0, "ext": 3, "hold": "Lamba trade hai (kuch din se hafte)."},
-    {"id": "INTRADAY", "title": "INTRADAY (medium TF)", "hi": "h4", "mid": "h1", "lo": "m15",
-     "labels": ("4h", "1h", "15m"), "lo_secs": 900, "cooldown": 12 * 3600,
-     "rr_cap": 5.0, "ext": 2, "hold": "Kuch ghante se 1-2 din ka trade."},
-    {"id": "SCALP", "title": "SCALP (chhota TF)", "hi": "h1", "mid": "m15", "lo": "m5",
-     "labels": ("1h", "15m", "5m"), "lo_secs": 300, "cooldown": 3 * 3600,
-     "rr_cap": 3.0, "ext": 2, "hold": "Chhota trade hai (kuch ghante), jaldi nikalna."},
+    {"id": "WEEKLY", "short": "Weekly", "title": "WEEKLY SIGNAL (bahut bada trade)",
+     "hi": "w1", "mid": "d1", "lo": "h4", "labels": ("Weekly", "Daily", "4h"),
+     "lo_secs": 14400, "cooldown": 7 * 86400, "rr_cap": 15.0, "ext": 3,
+     "hold": "Bahut lamba trade hai (hafte se mahine tak)."},
+    {"id": "DAILY", "short": "Daily", "title": "DAILY SIGNAL (bada trade)",
+     "hi": "d1", "mid": "h4", "lo": "h1", "labels": ("Daily", "4h", "1h"),
+     "lo_secs": 3600, "cooldown": 24 * 3600, "rr_cap": 10.0, "ext": 3,
+     "hold": "Lamba trade hai (kuch din se hafte)."},
+    {"id": "H4", "short": "4 Hour", "title": "4 HOUR SIGNAL (medium trade)",
+     "hi": "h4", "mid": "h1", "lo": "m15", "labels": ("4h", "1h", "15m"),
+     "lo_secs": 900, "cooldown": 12 * 3600, "rr_cap": 5.0, "ext": 2,
+     "hold": "Kuch ghante se 1-2 din ka trade."},
+    {"id": "M15", "short": "15 Minute", "title": "15 MINUTE SIGNAL (chhota trade)",
+     "hi": "h1", "mid": "m15", "lo": "m5", "labels": ("1h", "15m", "5m"),
+     "lo_secs": 300, "cooldown": 3 * 3600, "rr_cap": 3.0, "ext": 2,
+     "hold": "Chhota trade hai (kuch ghante), jaldi nikalna."},
 ]
 FX_PIP = {"EURUSD": 1e-4, "GBPUSD": 1e-4, "USDJPY": 0.01, "GBPJPY": 0.01}
 STATE_FILE = "state.json"
@@ -87,13 +95,19 @@ def resample_4h(rows):
 
 def load(ticker):
     h1 = fetch(ticker, "1h", "3mo")
-    return {
+    data = {
         "d1": fetch(ticker, "1d", "2y"),
         "h4": resample_4h(h1),
         "h1": h1,
         "m15": fetch(ticker, "15m", "5d"),
         "m5": fetch(ticker, "5m", "5d"),
     }
+    try:
+        data["w1"] = fetch(ticker, "1wk", "5y")
+    except Exception as e:
+        print(ticker, "weekly data error:", e)
+        data["w1"] = []
+    return data
 
 
 # ---------------------------------------------------------- indicators
@@ -395,8 +409,8 @@ def build_msg(name, r):
     if r["sweep"]:
         med += ", liquidity sweep hui"
     lines = [
-        f"{icon} {r['signal']} signal: {name}  [Grade {r['grade']}]",
-        f"Type: {prof['title']}",
+        f"{icon} {prof['title']}",
+        f"{r['signal']}: {name}   [Grade {r['grade']}]",
         "",
         f"TREND ({l_hi}): {'uptrend' if buy else 'downtrend'}, EMA50 {'>' if buy else '<'} EMA200",
         f"SETUP ({l_mid}): {med}",
@@ -483,11 +497,12 @@ def main():
         except Exception as e:
             print(name, "error:", e)
             continue
-        tw = {k: trend_word(data[k]) for k in ("d1", "h4", "h1", "m15")}
+        tw = {k: trend_word(data[k]) for k in ("w1", "d1", "h4", "h1", "m15")}
         dash_lines.append(
-            f"{name}: Daily {tw['d1']} | 4h {tw['h4']} | 1h {tw['h1']} | 15m {tw['m15']}"
+            f"{name}: Weekly {tw['w1']} | Daily {tw['d1']} | 4h {tw['h4']} | "
+            f"1h {tw['h1']} | 15m {tw['m15']}"
         )
-        dash_key.append(f"{name}:{tw['d1']}{tw['h4']}{tw['h1']}")
+        dash_key.append(f"{name}:{tw['w1']}{tw['d1']}{tw['h4']}{tw['h1']}")
         for prof in PROFILES:
             try:
                 res = find_setup(data[prof["hi"]], data[prof["mid"]], data[prof["lo"]], prof)
@@ -525,22 +540,22 @@ def main():
         send(
             f"\U0001F4CA Is round mein {len(cands)} signal: "
             + ", ".join(
-                f"{r['name']} {r['signal']} {r['prof']['id']} ({r['grade']})" for r in cands
+                f"{r['name']} {r['signal']} ({r['prof']['short']}, {r['grade']})" for r in cands
             )
-            + f".\nSabse achha: {cands[0]['name']} {cands[0]['prof']['id']}. Detail neeche."
+            + f".\nSabse achha: {cands[0]['name']} ({cands[0]['prof']['short']}). Detail neeche."
         )
     for r in cands:
         send(build_msg(r["name"], r))
         state[r["key"]] = {"sig": r["signal"], "ts": now}
 
-    if "_v3" not in state:
+    if "_v4" not in state:
         send(
-            "\u2705 Signal bot v3 chalu ho gaya.\n"
-            "Ab har market ke liye 3 alag type ke signal: SWING (bada), INTRADAY (medium), "
-            "SCALP (chhota). Har ek mein trend, setup aur trigger teeno agree hone chahiye. "
+            "\u2705 Signal bot v4 chalu ho gaya.\n"
+            "Ab har signal pe saaf likha aayega: WEEKLY, DAILY, 4 HOUR ya 15 MINUTE signal. "
+            "Har ek mein trend, setup aur trigger teeno agree hone chahiye. "
             "Signal kam aayenge, lekin quality wale. Koi bhi bot 100% sahi nahi hota, demo mein test karo."
         )
-        state["_v3"] = True
+        state["_v4"] = True
     if LAST_TELEGRAM["v"] != "not called":
         state["_telegram"] = LAST_TELEGRAM["v"]
     with open(STATE_FILE, "w") as f:
