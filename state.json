@@ -1,1 +1,9 @@
-{}
+{
+  "GOLD (futures)": "SELL",
+  "EURUSD": "SELL",
+  "GBPUSD": "SELL",
+  "USDJPY": "WAIT",
+  "BTCUSD": "SELL",
+  "ETHUSD": "SELL",
+  "_telegram": "404 {\"ok\":false,\"error_code\":404,\"description\":\"Not Found\"}"
+}
