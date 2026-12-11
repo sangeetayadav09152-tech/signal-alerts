@@ -112,17 +112,21 @@ def fmt(price, v):
 
 def build_msg(name, res):
     p = res["price"]
-    sl = res["atr"] * 2.0
-    tp = sl * 1.5
-    icon = "\U0001F7E2" if res["signal"] == "BUY" else "\U0001F534"
+    sl_d = res["atr"] * 2.0
+    tp_d = sl_d * 1.5
+    buy = res["signal"] == "BUY"
+    sl = p - sl_d if buy else p + sl_d
+    tp = p + tp_d if buy else p - tp_d
+    icon = "\U0001F7E2" if buy else "\U0001F534"
     return (
         f"{icon} {res['signal']} signal: {name}\n"
-        f"Price (Yahoo): {fmt(p, p)}\n"
-        f"Stop loss door: {fmt(p, sl)}\n"
-        f"Target door: {fmt(p, tp)} (1:1.5)\n"
+        f"Entry (Yahoo): {fmt(p, p)}\n"
+        f"Stop loss: {fmt(p, sl)}\n"
+        f"Target: {fmt(p, tp)}\n"
+        f"(SL {fmt(p, sl_d)} door, Target {fmt(p, tp_d)} door, 1:1.5)\n"
         f"RSI: {res['rsi']:.0f}\n\n"
-        "XM mein apne current price se itna door SL aur target lagao. "
-        "Sirf ek idea hai, pehle demo mein lo."
+        "Agar XM ka price alag hai, toh XM ke current price se utni hi doori pe "
+        "SL aur target lagao. Sirf ek idea hai, pehle demo mein lo."
     )
 
 
@@ -145,7 +149,7 @@ def send(text):
             data={"chat_id": chat, "text": text},
             timeout=30,
         )
-        LAST_TELEGRAM["v"] = f"{r.status_code} {r.text[:120]} | {info}"
+        LAST_TELEGRAM["v"] = f"{r.status_code} {r.text[:60]} | {info}"
     except Exception as e:
         LAST_TELEGRAM["v"] = "request failed: " + type(e).__name__ + " | " + info
     print("Telegram:", LAST_TELEGRAM["v"])
