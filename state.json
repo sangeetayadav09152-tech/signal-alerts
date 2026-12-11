@@ -1,9 +1,9 @@
 {
-  "GOLD (futures)": "SELL",
-  "EURUSD": "SELL",
-  "GBPUSD": "SELL",
-  "USDJPY": "WAIT",
+  "GOLD (futures)": "WAIT",
+  "EURUSD": "WAIT",
+  "GBPUSD": "WAIT",
+  "USDJPY": "SELL",
   "BTCUSD": "SELL",
   "ETHUSD": "SELL",
-  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":7,\"from\":{\"id\":9155573396,\"is_bot\":true,\"first_name\":\"Trade Signal\",\"username\":\"sangee | raw_token_len=174 token_ok=True chat_ok=True"
+  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":11,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True"
 }
