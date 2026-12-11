@@ -5,6 +5,7 @@ EMA 9/21 + RSI + ATR (same rules as the Signal Desk app) and sends a Telegram
 message when the signal changes to BUY or SELL (or goes back to WAIT).
 On the very first run it also sends a short "bot started" message with the
 current signal of every market, so you can confirm Telegram works.
+The result of the last Telegram call is saved in state.json (key _telegram).
 
 Idea only, not financial advice. Test on a demo account.
 """
@@ -22,6 +23,7 @@ MARKETS = {
     "ETHUSD": "ETH-USD",
 }
 STATE_FILE = "state.json"
+LAST_TELEGRAM = {"v": "not called"}
 
 
 def fetch(ticker):
@@ -123,18 +125,23 @@ def build_msg(name, res):
 
 
 def send(text):
-    token = os.environ.get("TELEGRAM_TOKEN")
-    chat = os.environ.get("TELEGRAM_CHAT_ID")
+    token = (os.environ.get("TELEGRAM_TOKEN") or "").strip()
+    chat = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
     print(text)
     if not token or not chat:
-        print("Telegram secrets missing, message not sent.")
+        LAST_TELEGRAM["v"] = "secret missing: token=%s chat=%s" % (bool(token), bool(chat))
+        print(LAST_TELEGRAM["v"])
         return
-    r = requests.post(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        data={"chat_id": chat, "text": text},
-        timeout=30,
-    )
-    print("Telegram status:", r.status_code)
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data={"chat_id": chat, "text": text},
+            timeout=30,
+        )
+        LAST_TELEGRAM["v"] = f"{r.status_code} {r.text[:150]}"
+    except Exception as e:
+        LAST_TELEGRAM["v"] = "request failed: " + type(e).__name__
+    print("Telegram:", LAST_TELEGRAM["v"])
 
 
 def main():
@@ -143,7 +150,7 @@ def main():
             state = json.load(f)
     except Exception:
         state = {}
-    first = not state
+    first = not any(k in state for k in MARKETS)
     lines = []
     for name, ticker in MARKETS.items():
         try:
@@ -162,14 +169,16 @@ def main():
         elif sig == "WAIT" and prev in ("BUY", "SELL"):
             send(f"\u26AA {name}: signal khatam (WAIT). Demo trade chal raha ho toh chart dekho.")
         state[name] = sig
-    with open(STATE_FILE, "w") as f:
-        json.dump(state, f, indent=2)
     if first and lines:
         send(
             "\u2705 Signal bot chalu ho gaya. Abhi ka haal:\n"
             + "\n".join(lines)
             + "\n\nBUY ya SELL ka mauka banega toh yahan message aayega."
         )
+    if LAST_TELEGRAM["v"] != "not called":
+        state["_telegram"] = LAST_TELEGRAM["v"]
+    with open(STATE_FILE, "w") as f:
+        json.dump(state, f, indent=2)
 
 
 if __name__ == "__main__":
