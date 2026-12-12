@@ -1,4 +1,4 @@
-"""Signal alerts bot v5 - Weekly / Daily / 4 Hour / 1 Hour / 15 Minute signals + Market Map.
+"""Signal alerts bot v6 - Weekly / Daily / 4 Hour / 1 Hour / 15 Minute signals + Market Map.
 
 Markets: Gold, EURUSD, GBPUSD, GBPJPY, USDJPY, BTC, ETH, SOL.
 
@@ -10,13 +10,23 @@ Har signal mein bada -> medium -> chhota timeframe teeno agree hona chahiye:
   1 HOUR SIGNAL   : trend 4h,     setup 1h,     trigger 15m
   15 MINUTE SIGNAL: trend 1h,     setup 15m,    trigger 5m      (chhota, jaldi ka trade)
 
-Trend = EMA50 vs EMA200. Setup = SMC (structure, liquidity sweep, Order Block,
-FVG retest, premium/discount). Trigger = structure break + RSI.
+Trend = EMA50 vs EMA200. Setup = SMC (structure, BOS/CHoCH, liquidity sweep, Order Block
+with displacement, FVG retest, premium/discount). Trigger = structure break + RSI.
+
+v6 mein naya (SMC liquidity):
+  - Liquidity pools: swing high/low, EQH/EQL (equal highs/lows), pichhla din (PDH/PDL),
+    pichhla hafta (PWH/PWL), Asia aur London session ka high/low.
+  - Sweep in sab pe pakda jata hai, target bhi in levels tak jata hai.
+  - BOS / CHoCH proper detect hota hai.
+  - Order Block mein displacement (zor ka move) check hota hai.
+  - Killzone (London 07-10 UTC, New York 12-15 UTC) bonus hai.
+  - Quality score: sirf MIN_SCORE ya usse upar ke setup hi signal bante hain.
+
 SL zone/sweep ke piche + ATR buffer, target next liquidity (kam se kam 1:2),
 target ke aage ke levels bhi bataye jate hain (pips/points ke saath).
 
 MARKET MAP: har market ka seedha naksha - kahan se kahan SELL zone, kahan se
-kahan BUY zone. 12 ghante mein ek baar (ya bada trend badle to 4 ghante ke baad).
+kahan BUY zone, aur paas ki liquidity. 12 ghante mein ek baar (ya bada trend badle to 4 ghante ke baad).
 
 backtest.py: purane data pe rules ka test (backtest_request.txt se chalta hai).
 Har signal ke saath uske type ka backtest result bhi likha aata hai.
@@ -50,27 +60,29 @@ PROFILES = [
      "hi": "w1", "mid": "d1", "lo": "h4", "labels": ("Weekly", "Daily", "4h"),
      "lo_secs": 14400, "cooldown": 2 * 86400, "rr_cap": 15.0, "ext": 3,
      "hold": "Lamba trade hai (kuch din se hafte).",
-     "bt": "KAMZOR (win 24%, avg -0.23R). Sirf demo mein, paisa mat lagao."},
+     "bt": "purana (v5) test KAMZOR tha (win 24%, avg -0.23R). v6 ka naya test chal raha hai. Sirf demo mein, paisa mat lagao."},
     {"id": "H4", "short": "4 Hour", "title": "4 HOUR SIGNAL (medium-bada trade)",
      "hi": "d1", "mid": "h4", "lo": "h1", "labels": ("Daily", "4h", "1h"),
      "lo_secs": 3600, "cooldown": 24 * 3600, "rr_cap": 10.0, "ext": 3,
      "hold": "Kuch din ka trade.",
-     "bt": "break-even ke aas paas (win 32%, avg -0.03R). Bahut bharosa mat karo."},
+     "bt": "purana (v5) test break-even ke aas paas tha (win 32%, avg -0.03R). v6 ka naya test chal raha hai. Bahut bharosa mat karo."},
     {"id": "H1", "short": "1 Hour", "title": "1 HOUR SIGNAL (medium trade)",
      "hi": "h4", "mid": "h1", "lo": "m15", "labels": ("4h", "1h", "15m"),
      "lo_secs": 900, "cooldown": 12 * 3600, "rr_cap": 5.0, "ext": 2,
      "hold": "Kuch ghante se 1-2 din ka trade.",
-     "bt": "thoda fayde mein (win 36%, avg +0.12R), spread ke baad kam ho sakta hai."},
+     "bt": "purana (v5) test thoda fayde mein tha (win 36%, avg +0.12R), spread ke baad kam ho sakta hai. v6 ka naya test chal raha hai."},
     {"id": "M15", "short": "15 Minute", "title": "15 MINUTE SIGNAL (chhota trade)",
      "hi": "h1", "mid": "m15", "lo": "m5", "labels": ("1h", "15m", "5m"),
      "lo_secs": 300, "cooldown": 3 * 3600, "rr_cap": 3.0, "ext": 2,
      "hold": "Chhota trade hai (kuch ghante), jaldi nikalna.",
-     "bt": "thoda fayde mein (win 37%, avg +0.12R), lekin sirf 60 din ka data, spread ke baad kam ho sakta hai."},
+     "bt": "purana (v5) test thoda fayde mein tha (win 37%, avg +0.12R), lekin sirf 60 din ka data, spread ke baad kam ho sakta hai. v6 ka naya test chal raha hai."},
 ]
 FX_PIP = {"EURUSD": 1e-4, "GBPUSD": 1e-4, "USDJPY": 0.01, "GBPJPY": 0.01}
 STATE_FILE = "state.json"
 MAP_GAP = 12 * 3600  # market map 12 ghante mein ek baar
 MAP_GAP_CHANGE = 4 * 3600  # bada trend badle to kam se kam 4 ghante baad
+MIN_SCORE = 4  # quality score (max 9). Isse kam score wale setup signal nahi bante.
+MAX_SCORE = 9
 LAST_TELEGRAM = {"v": "not called"}
 
 
@@ -190,10 +202,52 @@ def structure_bias(rows):
     return "RANGE"
 
 
-def find_zones(rows, d):
-    """Order Block aur FVG zones jo abhi tak valid hain. [(kind, lo, hi)]"""
+def structure_events(rows, n=3):
+    """BOS / CHoCH: [(candle_index, 'BOS' ya 'CHoCH', 'BUY' ya 'SELL')].
+    Candle ka close kisi swing ke paar band ho to break maana jata hai.
+    Trend ke saath break = BOS, trend ke ulta break = CHoCH."""
+    sh, sl = swings(rows, n)
+    events = []
+    trend = None
+    used_h = used_l = -1
+    ih = il = 0
+    last_h = last_l = None
+    for j in range(len(rows)):
+        while ih < len(sh) and sh[ih][0] <= j - n:  # swing tabhi pakka jab n candle baad aa gayi
+            last_h = sh[ih]
+            ih += 1
+        while il < len(sl) and sl[il][0] <= j - n:
+            last_l = sl[il]
+            il += 1
+        c = rows[j][4]
+        if last_h is not None and last_h[0] != used_h and c > last_h[1]:
+            events.append((j, "CHoCH" if trend == "SELL" else "BOS", "BUY"))
+            trend = "BUY"
+            used_h = last_h[0]
+        elif last_l is not None and last_l[0] != used_l and c < last_l[1]:
+            events.append((j, "CHoCH" if trend == "BUY" else "BOS", "SELL"))
+            trend = "SELL"
+            used_l = last_l[0]
+    return events
+
+
+def recent_event(rows, d, within=25):
+    """Sabse taaza BOS/CHoCH agar d ki direction mein hai aur pichhle `within` candle mein hua."""
+    ev = structure_events(rows)
+    if not ev:
+        return None
+    j, kind, dr = ev[-1]
+    if dr == d and len(rows) - 1 - j <= within:
+        return kind
+    return None
+
+
+def _zones(rows, d):
+    """Order Block aur FVG zones jo abhi tak valid hain. [(kind, lo, hi, strong)]
+    strong = OB ke baad displacement (zor ka move) aaya, ya FVG."""
     sh, sl = swings(rows)
     n = len(rows)
+    a = atr(rows)
     zones = []
     if d == "BUY":
         if sl:
@@ -202,12 +256,14 @@ def find_zones(rows, d):
             k = cand[-1] if cand else i
             lo, hi = rows[k][3], rows[k][2]
             if all(r[4] >= lo for r in rows[i:]):
-                zones.append(("OB", lo, hi))
+                nxt = rows[k + 1:k + 4]
+                move = (max(r[4] for r in nxt) - hi) if nxt else 0
+                zones.append(("OB", lo, hi, move >= 0.8 * a))
         for j in range(n - 1, max(n - 40, 2), -1):
             if rows[j - 2][2] < rows[j][3]:
                 lo, hi = rows[j - 2][2], rows[j][3]
                 if all(r[3] >= lo for r in rows[j + 1:]):
-                    zones.append(("FVG", lo, hi))
+                    zones.append(("FVG", lo, hi, True))
                     break
     else:
         if sh:
@@ -216,18 +272,25 @@ def find_zones(rows, d):
             k = cand[-1] if cand else i
             lo, hi = rows[k][3], rows[k][2]
             if all(r[4] <= hi for r in rows[i:]):
-                zones.append(("OB", lo, hi))
+                nxt = rows[k + 1:k + 4]
+                move = (lo - min(r[4] for r in nxt)) if nxt else 0
+                zones.append(("OB", lo, hi, move >= 0.8 * a))
         for j in range(n - 1, max(n - 40, 2), -1):
             if rows[j - 2][3] > rows[j][2]:
                 lo, hi = rows[j][2], rows[j - 2][3]
                 if all(r[2] <= hi for r in rows[j + 1:]):
-                    zones.append(("FVG", lo, hi))
+                    zones.append(("FVG", lo, hi, True))
                     break
     return zones
 
 
+def find_zones(rows, d):
+    """Order Block aur FVG zones jo abhi tak valid hain. [(kind, lo, hi)]"""
+    return [z[:3] for z in _zones(rows, d)]
+
+
 def zone_touched(z, d, rows_lo, a):
-    _, lo, hi = z
+    _, lo, hi = z[:3]
     tol = 0.25 * a
     recent = rows_lo[-8:]
     last = rows_lo[-1][4]
@@ -236,22 +299,144 @@ def zone_touched(z, d, rows_lo, a):
     return max(r[2] for r in recent) >= lo - tol and last <= hi + tol and lo - last <= a
 
 
-def liquidity_sweep(rows, d):
-    """Pichle 12 candle mein kisi swing ke upar/neeche wick nikal ke wapas andar close."""
+# ------------------------------------------------- liquidity pools (v6)
+def is_high(name):
+    return name.endswith(("H", "high"))
+
+
+def is_low(name):
+    return name.endswith(("L", "low"))
+
+
+def _step(rows):
+    ts = [r[0] for r in rows[-21:]]
+    if len(ts) < 3:
+        return 0
+    d = sorted(b - a for a, b in zip(ts, ts[1:]))
+    return d[len(d) // 2]
+
+
+def key_levels(sets, now_ts):
+    """Bade liquidity levels: PDH/PDL (pichhla din), PWH/PWL (pichhla hafta),
+    Asia aur London session ka high/low. sets = candle lists (pehli list ko tarjeeh).
+    -> {naam: price}"""
+    out = {}
+    today = now_ts // 86400
+    week = (today + 3) // 7  # Monday se shuru hone wale hafte ka number
+    for rows in sets:
+        if not rows:
+            continue
+        st = _step(rows)
+        if st == 0:
+            continue
+        # pichhla din
+        if st < 86400:
+            days = {}
+            for t, o, h, l, c in rows:
+                dy = t // 86400
+                if dy < today:
+                    x = days.setdefault(dy, [h, l])
+                    x[0] = max(x[0], h)
+                    x[1] = min(x[1], l)
+            if days:
+                dy = max(days)
+                out.setdefault("PDH", days[dy][0])
+                out.setdefault("PDL", days[dy][1])
+        elif st < 5 * 86400:
+            out.setdefault("PDH", rows[-1][2])
+            out.setdefault("PDL", rows[-1][3])
+        # pichhla hafta
+        if st < 5 * 86400:
+            weeks = {}
+            for t, o, h, l, c in rows:
+                wk = (t // 86400 + 3) // 7
+                if wk < week:
+                    x = weeks.setdefault(wk, [h, l])
+                    x[0] = max(x[0], h)
+                    x[1] = min(x[1], l)
+            if weeks:
+                wk = max(weeks)
+                out.setdefault("PWH", weeks[wk][0])
+                out.setdefault("PWL", weeks[wk][1])
+        else:
+            out.setdefault("PWH", rows[-1][2])
+            out.setdefault("PWL", rows[-1][3])
+        # session high/low (UTC): Asia 00-07, London 07-12. Sirf 1h ya chhote candle se.
+        if st <= 3600:
+            for nm, (s0, s1) in (("Asia", (0, 7)), ("London", (7, 12))):
+                best = {}
+                for t, o, h, l, c in rows:
+                    dy = t // 86400
+                    hr = (t % 86400) // 3600
+                    if s0 <= hr < s1 and now_ts >= dy * 86400 + s1 * 3600:
+                        x = best.setdefault(dy, [h, l])
+                        x[0] = max(x[0], h)
+                        x[1] = min(x[1], l)
+                if best:
+                    dy = max(best)
+                    out.setdefault(nm + " high", best[dy][0])
+                    out.setdefault(nm + " low", best[dy][1])
+    return out
+
+
+def equal_levels(rows, a):
+    """Equal highs (EQH) aur equal lows (EQL): do swing lagbhag ek hi price pe. [(naam, price)]"""
+    sh, sl = swings(rows)
+    tol = 0.15 * a
+    out = []
+    for nm, pts, hi in (("EQH", sh[-8:], True), ("EQL", sl[-8:], False)):
+        for i in range(len(pts)):
+            for j in range(i + 1, len(pts)):
+                if abs(pts[i][1] - pts[j][1]) <= tol:
+                    lv = max(pts[i][1], pts[j][1]) if hi else min(pts[i][1], pts[j][1])
+                    if not any(x[0] == nm and abs(lv - x[1]) <= tol for x in out):
+                        out.append((nm, lv))
+    return out
+
+
+def liquidity_sweep2(rows, d, kl, eq):
+    """Pichhle 12 candle mein kisi liquidity ke upar/neeche wick nikal ke wapas andar close.
+    BUY ke liye neeche wali liquidity, SELL ke liye upar wali.
+    -> (sabse door ka wick, naam, bada_level_hai) ya None"""
     sh, sl = swings(rows)
     n = len(rows)
-    best = None
+    start = max(n - 12, 0)
+    found = []  # (extreme, naam, major)
     if d == "BUY":
         for s, p in sl[-5:]:
-            for j in range(max(s + 1, n - 12), n):
+            for j in range(max(s + 1, start), n):
                 if rows[j][3] < p < rows[j][4]:
-                    best = rows[j][3] if best is None else min(best, rows[j][3])
+                    found.append((rows[j][3], "swing low", False))
+        pools = [(k, v) for k, v in kl.items() if is_low(k)] + [(nm, v) for nm, v in eq if nm == "EQL"]
+        for nm, p in pools:
+            for j in range(start, n):
+                if rows[j][3] < p < rows[j][4]:
+                    found.append((rows[j][3], nm, True))
+        if not found:
+            return None
+        extreme = min(f[0] for f in found)
     else:
         for s, p in sh[-5:]:
-            for j in range(max(s + 1, n - 12), n):
+            for j in range(max(s + 1, start), n):
                 if rows[j][2] > p > rows[j][4]:
-                    best = rows[j][2] if best is None else max(best, rows[j][2])
-    return best
+                    found.append((rows[j][2], "swing high", False))
+        pools = [(k, v) for k, v in kl.items() if is_high(k)] + [(nm, v) for nm, v in eq if nm == "EQH"]
+        for nm, p in pools:
+            for j in range(start, n):
+                if rows[j][2] > p > rows[j][4]:
+                    found.append((rows[j][2], nm, True))
+        if not found:
+            return None
+        extreme = max(f[0] for f in found)
+    major = [f for f in found if f[2]]
+    pick = major[-1] if major else found[-1]
+    return extreme, pick[1], pick[2]
+
+
+def in_killzone(ts):
+    """London killzone 07-10 UTC, New York killzone 12-15 UTC."""
+    h = (ts % 86400) // 3600
+    return 7 <= h < 10 or 12 <= h < 15
 
 
 def trigger(rows_lo, d):
@@ -304,12 +489,19 @@ def find_setup(hi_rows, mid, lo_rows, prof):
 
     a = atr(mid)
     price = lo_rows[-1][4]
+    now_ts = lo_rows[-1][0]
     rs_mid = rsi([r[4] for r in mid])
 
+    # liquidity pools
+    kl = key_levels([hi_rows, mid], now_ts)
+    eq = equal_levels(mid, a)
+
     # setup TF
-    sw = liquidity_sweep(mid, d)
+    sw_info = liquidity_sweep2(mid, d, kl, eq)
+    sw = sw_info[0] if sw_info else None
     bias = structure_bias(mid)
-    if bias != d and sw is None:
+    ev = recent_event(mid, d)
+    if bias != d and sw is None and ev is None:
         return None
     if (d == "BUY" and rs_mid > 68) or (d == "SELL" and rs_mid < 32):
         return None
@@ -320,9 +512,10 @@ def find_setup(hi_rows, mid, lo_rows, prof):
     pos = (price - lo) / (hi - lo)  # 0 = discount, 1 = premium
     if (d == "BUY" and pos > 0.5) or (d == "SELL" and pos < 0.5):
         return None
-    zones = [z for z in find_zones(mid, d) if zone_touched(z, d, lo_rows, a)]
-    if not zones:
+    zones4 = [z for z in _zones(mid, d) if zone_touched(z, d, lo_rows, a)]
+    if not zones4:
         return None
+    zones = [z[:3] for z in zones4]
 
     # trigger TF
     ok, rs_lo = trigger(lo_rows, d)
@@ -341,19 +534,29 @@ def find_setup(hi_rows, mid, lo_rows, prof):
         return None
     sl = price - sl_d if d == "BUY" else price + sl_d
 
-    # target = next liquidity, kam se kam 1:2
+    # target = next liquidity (swing + EQH/EQL + PDH/PDL + PWH/PWL + session), kam se kam 1:2
     sh_m, sl_m = swings(mid)
     sh_h, sl_h = swings(hi_rows)
     target = None
     if d == "BUY":
-        levels = sorted(p for _, p in sh_m + sh_h if p > price)
+        pool = (
+            [p for _, p in sh_m + sh_h]
+            + [v for k, v in kl.items() if is_high(k)]
+            + [v for nm, v in eq if nm == "EQH"]
+        )
+        levels = sorted(p for p in pool if p > price)
         for p in levels:
             if p - price >= 2 * sl_d:
                 target = p
                 break
         dist = (target - price) if target else 0
     else:
-        levels = sorted((p for _, p in sl_m + sl_h if p < price), reverse=True)
+        pool = (
+            [p for _, p in sl_m + sl_h]
+            + [v for k, v in kl.items() if is_low(k)]
+            + [v for nm, v in eq if nm == "EQL"]
+        )
+        levels = sorted((p for p in pool if p < price), reverse=True)
         for p in levels:
             if price - p >= 2 * sl_d:
                 target = p
@@ -380,21 +583,48 @@ def find_setup(hi_rows, mid, lo_rows, prof):
         if len(ext) == prof["ext"]:
             break
 
-    extras = []
-    if sw is not None:
-        extras.append("liquidity sweep")
-    if len({z[0] for z in zones}) == 2:
-        extras.append("OB + FVG dono")
+    # ---- quality score (max 9)
+    score = 0
+    why = []
+    sweep_name = None
+    if sw_info:
+        sweep_name = sw_info[1]
+        if sw_info[2]:
+            score += 2
+            why.append(f"{sweep_name} sweep (bada level)")
+        else:
+            score += 1
+            why.append("swing liquidity sweep")
+    if bias == d:
+        score += 1
+        why.append("structure trend ke saath")
+    if ev:
+        score += 1
+        why.append(f"{ev} confirm")
+    if any(z[0] == "OB" and z[3] for z in zones4):
+        score += 1
+        why.append("OB mein displacement")
+    if len({z[0] for z in zones4}) == 2:
+        score += 1
+        why.append("OB + FVG dono")
     if rr >= 3:
-        extras.append("RR 1:3+")
+        score += 1
+        why.append("RR 1:3+")
     if (d == "BUY" and pos <= 0.35) or (d == "SELL" and pos >= 0.65):
-        extras.append("deep discount" if d == "BUY" else "deep premium")
-    grade = "A" if len(extras) >= 2 else "B"
+        score += 1
+        why.append("deep discount" if d == "BUY" else "deep premium")
+    if prof["lo_secs"] <= 3600 and in_killzone(now_ts):
+        score += 1
+        why.append("killzone")
+    if score < MIN_SCORE:
+        return None
+    grade = "A" if score >= 6 else "B"
 
     return {
         "signal": d, "price": price, "sl": sl, "sl_d": sl_d, "tp1": tp1, "tp2": tp2,
         "rr": rr, "ext": ext, "strong": bias == d, "grade": grade,
         "zones": [z[0] for z in zones], "sweep": sw is not None,
+        "sweep_name": sweep_name, "event": ev, "score": score, "why": why,
         "rsi_mid": rs_mid, "rsi_lo": rs_lo, "bias": bias, "prof": prof,
     }
 
@@ -426,15 +656,18 @@ def build_msg(name, r):
         else "structure palat raha hai (sweep ke baad)"
     )
     med = f"{structure}, " + " + ".join(r["zones"]) + " zone retest"
-    if r["sweep"]:
-        med += ", liquidity sweep hui"
+    if r.get("event"):
+        med += f", {r['event']}"
+    if r.get("sweep_name"):
+        med += f", {r['sweep_name']} sweep hui"
     lines = [
         f"{icon} {prof['title']}",
-        f"{r['signal']}: {name}   [Grade {r['grade']}]",
+        f"{r['signal']}: {name}   [Grade {r['grade']}, score {r['score']}/{MAX_SCORE}]",
         "",
         f"TREND ({l_hi}): {'uptrend' if buy else 'downtrend'}, EMA50 {'>' if buy else '<'} EMA200",
         f"SETUP ({l_mid}): {med}",
         f"TRIGGER ({l_lo}): structure break, entry confirm (RSI {r['rsi_lo']:.0f})",
+        "Quality: " + ", ".join(r["why"]),
         "",
         f"Entry (Yahoo): {fmt(p, p)}",
         f"Stop loss: {fmt(p, r['sl'])}  ({dist_txt(name, r['sl_d'])})",
@@ -500,6 +733,16 @@ def zone_side(rows, price, a, side):
     return None
 
 
+def liq_text(last, kl, eq):
+    """Price ke paas ki 2-2 liquidity: upar wali high levels, neeche wali low levels."""
+    items = list(kl.items()) + list(eq)
+    ups = sorted((v, k) for k, v in items if is_high(k) and v > last)[:2]
+    dns = sorted(((v, k) for k, v in items if is_low(k) and v < last), reverse=True)[:2]
+    up = ", ".join(f"{k} {fmt(last, v)}" for v, k in ups) or "saaf nahi"
+    dn = ", ".join(f"{k} {fmt(last, v)}" for v, k in dns) or "saaf nahi"
+    return f"Liquidity upar: {up}\nLiquidity neeche: {dn}"
+
+
 def map_block(name, data, tw):
     rows = data["h4"][-300:]
     if len(rows) < 60:
@@ -520,6 +763,13 @@ def map_block(name, data, tw):
         lines.append(f"BUY zone: {fmt(last, buy_z[1])} se {fmt(last, buy_z[2])} ({buy_z[0]})")
     else:
         lines.append("BUY zone: abhi saaf nahi")
+    try:
+        now_ts = data["m15"][-1][0] if data["m15"] else rows[-1][0]
+        kl = key_levels([data["w1"], data["d1"], data["h1"]], now_ts)
+        eq = equal_levels(rows, a)
+        lines.append(liq_text(last, kl, eq))
+    except Exception as e:
+        print(name, "liquidity map error:", e)
     t = tw["h4"]
     if t == "DOWN":
         lines.append("Seedha: 4h trend neeche hai. SELL zone tak bounce aaye to SELL dekho. BUY zone pe sirf chhota bounce.")
@@ -634,13 +884,14 @@ def main():
         state["_mapts"] = now
         state["_dashkey"] = mkey
 
-    # saare signal ek saath, sabse achha pehle
-    cands.sort(key=lambda r: (r["grade"] == "A", r["rr"]), reverse=True)
+    # saare signal ek saath, sabse achha pehle (pehle score, phir RR)
+    cands.sort(key=lambda r: (r["score"], r["rr"]), reverse=True)
     if len(cands) > 1:
         send(
             f"\U0001F4CA Is round mein {len(cands)} signal: "
             + ", ".join(
-                f"{r['name']} {r['signal']} ({r['prof']['short']}, {r['grade']})" for r in cands
+                f"{r['name']} {r['signal']} ({r['prof']['short']}, {r['grade']} {r['score']}/{MAX_SCORE})"
+                for r in cands
             )
             + f".\nSabse achha: {cands[0]['name']} ({cands[0]['prof']['short']}). Detail neeche."
         )
@@ -657,6 +908,16 @@ def main():
             "Signal kam aayenge, lekin quality wale. Koi bhi bot 100% sahi nahi hota, demo mein test karo."
         )
         state["_v5"] = True
+    if "_v6" not in state:
+        send(
+            "\u2705 Signal bot v6 chalu ho gaya (SMC upgrade).\n"
+            "Naya: liquidity (equal highs/lows, pichhle din aur hafte ka high/low, Asia/London session), "
+            "BOS/CHoCH, Order Block displacement, killzone aur quality score. "
+            f"Ab sirf score {MIN_SCORE}/{MAX_SCORE} ya usse upar ke setup signal banenge, to signal aur kam aa sakte hain. "
+            "Market map mein ab paas ki liquidity bhi dikhegi. "
+            "Naya backtest result alag message mein aayega. Koi bhi bot 100% sahi nahi hota, demo mein test karo."
+        )
+        state["_v6"] = True
     if LAST_TELEGRAM["v"] != "not called":
         state["_telegram"] = LAST_TELEGRAM["v"]
     with open(STATE_FILE, "w") as f:
