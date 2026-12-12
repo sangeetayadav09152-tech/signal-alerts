@@ -5,7 +5,7 @@
   "USDJPY": "SELL",
   "BTCUSD": "SELL",
   "ETHUSD": "WAIT",
-  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":29,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
+  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":30,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
   "_dashkey": "GOLD (futures):UPDOWNDOWN|EURUSD:SIDEDOWNDOWN|GBPUSD:SIDEDOWNDOWN|GBPJPY:UPDOWNDOWN|USDJPY:UPUPUP|BTCUSD:SIDEDOWNDOWN|ETHUSD:DOWNDOWNDOWN",
   "_v3": true,
   "_bt_done": "v6-smc",
@@ -22,5 +22,32 @@
   "_trades": [],
   "_lreport": 1797084928,
   "_v7": true,
-  "_v8": true
+  "_v8": true,
+  "_v9_trades": [],
+  "_v9_w": {
+    "major_idm": 2.0,
+    "htf2": 1.5,
+    "deep_pd": 1.0,
+    "fvg": 1.0,
+    "bias_mid": 1.0,
+    "rr_high": 0.5
+  },
+  "_v9_snap": {
+    "r": {
+      "min": 3.0,
+      "htf2": false,
+      "major": false,
+      "buf": 0.3
+    },
+    "w": {
+      "major_idm": 2.0,
+      "htf2": 1.5,
+      "deep_pd": 1.0,
+      "fvg": 1.0,
+      "bias_mid": 1.0,
+      "rr_high": 0.5
+    }
+  },
+  "_v9_report": 1797097245,
+  "_v9": true
 }
