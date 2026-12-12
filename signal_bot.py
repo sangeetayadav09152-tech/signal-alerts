@@ -1,17 +1,23 @@
-"""Signal alerts bot v4 - Weekly / Daily / 4 Hour / 15 Minute signal alag-alag.
+"""Signal alerts bot v5 - Weekly / Daily / 4 Hour / 1 Hour / 15 Minute signals + Market Map.
+
+Markets: Gold, EURUSD, GBPUSD, GBPJPY, USDJPY, BTC, ETH, SOL.
 
 Har signal mein bada -> medium -> chhota timeframe teeno agree hona chahiye:
 
-  WEEKLY SIGNAL   : trend Weekly, setup Daily, trigger 4h   (bahut lamba trade)
-  DAILY SIGNAL    : trend Daily,  setup 4h,    trigger 1h   (lamba trade)
-  4 HOUR SIGNAL   : trend 4h,     setup 1h,    trigger 15m  (kuch ghante se 1-2 din)
-  15 MINUTE SIGNAL: trend 1h,     setup 15m,   trigger 5m   (chhota, jaldi ka trade)
+  WEEKLY SIGNAL   : trend Weekly, setup Weekly, trigger Daily   (bahut lamba trade)
+  DAILY SIGNAL    : trend Weekly, setup Daily,  trigger 4h      (lamba trade)
+  4 HOUR SIGNAL   : trend Daily,  setup 4h,     trigger 1h
+  1 HOUR SIGNAL   : trend 4h,     setup 1h,     trigger 15m
+  15 MINUTE SIGNAL: trend 1h,     setup 15m,    trigger 5m      (chhota, jaldi ka trade)
 
 Trend = EMA50 vs EMA200. Setup = SMC (structure, liquidity sweep, Order Block,
 FVG retest, premium/discount). Trigger = structure break + RSI.
 SL zone/sweep ke piche + ATR buffer, target next liquidity (kam se kam 1:2),
 target ke aage ke levels bhi bataye jate hain (pips/points ke saath).
-Trend dashboard sirf tab aata hai jab Weekly/Daily/4h trend badle (12 ghante mein max 1).
+
+MARKET MAP: har market ka seedha naksha - kahan se kahan SELL zone, kahan se
+kahan BUY zone. 12 ghante mein ek baar (ya bada trend badle to 4 ghante ke baad).
+
 backtest.py: purane data pe rules ka test (backtest_request.txt se chalta hai).
 Har signal ke saath uske type ka backtest result bhi likha aata hai.
 
@@ -32,19 +38,25 @@ MARKETS = {
     "USDJPY": "USDJPY=X",
     "BTCUSD": "BTC-USD",
     "ETHUSD": "ETH-USD",
+    "SOLUSD": "SOL-USD",
 }
 PROFILES = [
-    {"id": "WEEKLY", "short": "Weekly", "title": "WEEKLY SIGNAL (bahut bada trade)",
-     "hi": "w1", "mid": "d1", "lo": "h4", "labels": ("Weekly", "Daily", "4h"),
-     "lo_secs": 14400, "cooldown": 7 * 86400, "rr_cap": 15.0, "ext": 3,
+    {"id": "W1", "short": "Weekly", "title": "WEEKLY SIGNAL (bahut bada trade)",
+     "hi": "w1", "mid": "w1", "lo": "d1", "labels": ("Weekly", "Weekly", "Daily"),
+     "lo_secs": 86400, "cooldown": 7 * 86400, "rr_cap": 15.0, "ext": 3,
      "hold": "Bahut lamba trade hai (hafte se mahine tak).",
+     "bt": "abhi test nahi hua. Sirf demo mein."},
+    {"id": "D1", "short": "Daily", "title": "DAILY SIGNAL (bada trade)",
+     "hi": "w1", "mid": "d1", "lo": "h4", "labels": ("Weekly", "Daily", "4h"),
+     "lo_secs": 14400, "cooldown": 2 * 86400, "rr_cap": 15.0, "ext": 3,
+     "hold": "Lamba trade hai (kuch din se hafte).",
      "bt": "KAMZOR (win 24%, avg -0.23R). Sirf demo mein, paisa mat lagao."},
-    {"id": "DAILY", "short": "Daily", "title": "DAILY SIGNAL (bada trade)",
+    {"id": "H4", "short": "4 Hour", "title": "4 HOUR SIGNAL (medium-bada trade)",
      "hi": "d1", "mid": "h4", "lo": "h1", "labels": ("Daily", "4h", "1h"),
      "lo_secs": 3600, "cooldown": 24 * 3600, "rr_cap": 10.0, "ext": 3,
-     "hold": "Lamba trade hai (kuch din se hafte).",
+     "hold": "Kuch din ka trade.",
      "bt": "break-even ke aas paas (win 32%, avg -0.03R). Bahut bharosa mat karo."},
-    {"id": "H4", "short": "4 Hour", "title": "4 HOUR SIGNAL (medium trade)",
+    {"id": "H1", "short": "1 Hour", "title": "1 HOUR SIGNAL (medium trade)",
      "hi": "h4", "mid": "h1", "lo": "m15", "labels": ("4h", "1h", "15m"),
      "lo_secs": 900, "cooldown": 12 * 3600, "rr_cap": 5.0, "ext": 2,
      "hold": "Kuch ghante se 1-2 din ka trade.",
@@ -57,7 +69,8 @@ PROFILES = [
 ]
 FX_PIP = {"EURUSD": 1e-4, "GBPUSD": 1e-4, "USDJPY": 0.01, "GBPJPY": 0.01}
 STATE_FILE = "state.json"
-DASH_GAP = 12 * 3600  # dashboard 12 ghante mein max ek baar
+MAP_GAP = 12 * 3600  # market map 12 ghante mein ek baar
+MAP_GAP_CHANGE = 4 * 3600  # bada trend badle to kam se kam 4 ghante baad
 LAST_TELEGRAM = {"v": "not called"}
 
 
@@ -462,6 +475,73 @@ def build_msg(name, r):
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------- market map
+def zone_side(rows, price, a, side):
+    """side='below' -> BUY zone (price ke neeche), side='above' -> SELL zone (upar)."""
+    sh, sl = swings(rows)
+    if side == "below":
+        zs = [z for z in find_zones(rows, "BUY") if z[2] < price]
+        if zs:
+            z = max(zs, key=lambda x: x[2])
+            return z[0], z[1], z[2]
+        lows = [p for _, p in sl if p < price]
+        if lows:
+            p = max(lows)
+            return "support", p - 0.3 * a, p + 0.3 * a
+        return None
+    zs = [z for z in find_zones(rows, "SELL") if z[1] > price]
+    if zs:
+        z = min(zs, key=lambda x: x[1])
+        return z[0], z[1], z[2]
+    highs = [p for _, p in sh if p > price]
+    if highs:
+        p = min(highs)
+        return "resistance", p - 0.3 * a, p + 0.3 * a
+    return None
+
+
+def map_block(name, data, tw):
+    rows = data["h4"][-300:]
+    if len(rows) < 60:
+        return None
+    last = data["m15"][-1][4] if data["m15"] else rows[-1][4]
+    a = atr(rows)
+    buy_z = zone_side(rows, last, a, "below")
+    sell_z = zone_side(rows, last, a, "above")
+    lines = [
+        f"{name}   abhi: {fmt(last, last)}",
+        f"Trend: Weekly {tw['w1']} | Daily {tw['d1']} | 4h {tw['h4']} | 1h {tw['h1']}",
+    ]
+    if sell_z:
+        lines.append(f"SELL zone: {fmt(last, sell_z[1])} se {fmt(last, sell_z[2])} ({sell_z[0]})")
+    else:
+        lines.append("SELL zone: abhi saaf nahi")
+    if buy_z:
+        lines.append(f"BUY zone: {fmt(last, buy_z[1])} se {fmt(last, buy_z[2])} ({buy_z[0]})")
+    else:
+        lines.append("BUY zone: abhi saaf nahi")
+    t = tw["h4"]
+    if t == "DOWN":
+        lines.append("Seedha: 4h trend neeche hai. SELL zone tak bounce aaye to SELL dekho. BUY zone pe sirf chhota bounce.")
+    elif t == "UP":
+        lines.append("Seedha: 4h trend upar hai. BUY zone tak pullback aaye to BUY dekho. SELL zone pe sirf chhota trade.")
+    else:
+        lines.append("Seedha: trend saaf nahi, range hai. SELL zone se SELL, BUY zone se BUY, chhote target ke saath.")
+    return "\n".join(lines)
+
+
+def send_map(blocks):
+    header = "\U0001F5FA MARKET MAP (kahan se kahan SELL / BUY)\n"
+    foot = "\nZone = jahan price ruk ke palat sakta hai. Zone ke andar signal aaye tabhi trade lo. Ye guarantee nahi."
+    msg = header
+    for b in blocks:
+        if len(msg) + len(b) + 2 > 3600:
+            send(msg)
+            msg = ""
+        msg += "\n" + b + "\n"
+    send(msg + foot)
+
+
 def send(text):
     raw_token = os.environ.get("TELEGRAM_TOKEN") or ""
     raw_chat = os.environ.get("TELEGRAM_CHAT_ID") or ""
@@ -505,8 +585,8 @@ def main():
         print("backtest error:", e)
 
     cands = []
-    dash_lines = []
-    dash_key = []
+    map_blocks = []
+    trend_key = []
     for name, ticker in MARKETS.items():
         try:
             data = load(ticker)
@@ -514,12 +594,13 @@ def main():
             print(name, "error:", e)
             continue
         tw = {k: trend_word(data[k]) for k in ("w1", "d1", "h4", "h1", "m15")}
-        dash_lines.append(
-            f"{name}: Weekly {tw['w1']} | Daily {tw['d1']} | 4h {tw['h4']} | "
-            f"1h {tw['h1']} | 15m {tw['m15']}"
-        )
-        # chhote timeframe (1h, 15m) bar-bar badalte hain, isliye key mein nahi
-        dash_key.append(f"{name}:{tw['w1']}{tw['d1']}{tw['h4']}")
+        trend_key.append(f"{name}:{tw['w1']}{tw['d1']}{tw['h4']}")
+        try:
+            b = map_block(name, data, tw)
+            if b:
+                map_blocks.append(b)
+        except Exception as e:
+            print(name, "map error:", e)
         for prof in PROFILES:
             try:
                 res = find_setup(data[prof["hi"]], data[prof["mid"]], data[prof["lo"]], prof)
@@ -540,21 +621,18 @@ def main():
             res["key"] = key
             cands.append(res)
 
-    # trend dashboard: sirf bada trend badle tab, aur 12 ghante mein max ek baar
-    dkey = "|".join(dash_key)
-    if dash_lines:
-        if "_dashts" not in state:
-            state["_dashkey"] = dkey
-            state["_dashts"] = now
-        elif state.get("_dashkey") != dkey and now - state["_dashts"] >= DASH_GAP:
-            send(
-                "\U0001F4C8 TREND DASHBOARD (bada trend badla)\n\n"
-                + "\n".join(dash_lines)
-                + "\n\nUP = uptrend, DOWN = downtrend, SIDE = saaf trend nahi."
-                + "\nSignal tabhi aata hai jab teeno level agree karein."
-            )
-            state["_dashkey"] = dkey
-            state["_dashts"] = now
+    # market map: 12 ghante mein ek baar, ya bada trend badle to 4 ghante baad
+    mkey = "|".join(trend_key)
+    last_map = state.get("_mapts")
+    due = (
+        last_map is None
+        or now - last_map >= MAP_GAP
+        or (state.get("_dashkey") != mkey and now - last_map >= MAP_GAP_CHANGE)
+    )
+    if map_blocks and due:
+        send_map(map_blocks)
+        state["_mapts"] = now
+        state["_dashkey"] = mkey
 
     # saare signal ek saath, sabse achha pehle
     cands.sort(key=lambda r: (r["grade"] == "A", r["rr"]), reverse=True)
@@ -570,14 +648,15 @@ def main():
         send(build_msg(r["name"], r))
         state[r["key"]] = {"sig": r["signal"], "ts": now}
 
-    if "_v4" not in state:
+    if "_v5" not in state:
         send(
-            "\u2705 Signal bot v4 chalu ho gaya.\n"
-            "Ab har signal pe saaf likha aayega: WEEKLY, DAILY, 4 HOUR ya 15 MINUTE signal. "
-            "Har ek mein trend, setup aur trigger teeno agree hone chahiye. "
+            "\u2705 Signal bot v5 chalu ho gaya.\n"
+            "Ab 5 type ke signal: WEEKLY, DAILY, 4 HOUR, 1 HOUR, 15 MINUTE. "
+            "Markets: Gold, EURUSD, GBPUSD, GBPJPY, USDJPY, BTC, ETH, SOL. "
+            "Saath mein MARKET MAP bhi aayega (kahan se kahan SELL, kahan se kahan BUY). "
             "Signal kam aayenge, lekin quality wale. Koi bhi bot 100% sahi nahi hota, demo mein test karo."
         )
-        state["_v4"] = True
+        state["_v5"] = True
     if LAST_TELEGRAM["v"] != "not called":
         state["_telegram"] = LAST_TELEGRAM["v"]
     with open(STATE_FILE, "w") as f:
