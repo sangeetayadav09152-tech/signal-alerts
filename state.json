@@ -5,7 +5,7 @@
   "USDJPY": "SELL",
   "BTCUSD": "SELL",
   "ETHUSD": "WAIT",
-  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":25,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
+  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":26,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
   "_dashkey": "GOLD (futures):UPDOWNDOWN|EURUSD:SIDEDOWNDOWN|GBPUSD:SIDEDOWNDOWN|GBPJPY:UPDOWNDOWN|USDJPY:UPUPUP|BTCUSD:SIDEDOWNDOWN|ETHUSD:DOWNDOWNDOWN|SOLUSD:DOWNDOWNDOWN",
   "_v3": true,
   "_bt_done": "v6-smc",
@@ -14,5 +14,9 @@
   "_dashts": 1797009353,
   "_mapts": 1797057386,
   "_v5": true,
-  "_v6": true
+  "_v6": true,
+  "SOLUSD|M15": {
+    "sig": "SELL",
+    "ts": 1797079815
+  }
 }
