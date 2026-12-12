@@ -1,7 +1,8 @@
-"""Signal alerts bot v7 - Weekly / Daily / 4 Hour / 1 Hour signals + Market Map.
+"""Signal alerts bot v8 - Weekly / Daily / 4 Hour / 1 Hour signals + Market Map + self-learning.
 
 Markets: Gold, EURUSD, GBPUSD, GBPJPY, USDJPY, BTC, ETH.
 (v7: Solana jaise chhote coins aur 15 minute ke chhote trade hata diye.)
+(v8: learn.py - bot apne har signal ka result track karke khud seekhta hai.)
 
 Har signal mein bada -> medium -> chhota timeframe teeno agree hona chahiye:
 
@@ -39,6 +40,12 @@ import re
 import time
 
 import requests
+
+try:
+    import learn
+except Exception as _e:  # learn.py na mile to bot pehle jaisa chalta rahe
+    print("learn import error:", _e)
+    learn = None
 
 MARKETS = {
     "GOLD (futures)": "GC=F",
@@ -804,12 +811,14 @@ def main():
     cands = []
     map_blocks = []
     trend_key = []
+    candles = {}  # learn.py ke liye: har market ke 1h candle
     for name, ticker in MARKETS.items():
         try:
             data = load(ticker)
         except Exception as e:
             print(name, "error:", e)
             continue
+        candles[name] = data["h1"]
         tw = {k: trend_word(data[k]) for k in ("w1", "d1", "h4", "h1", "m15")}
         trend_key.append(f"{name}:{tw['w1']}{tw['d1']}{tw['h4']}")
         try:
@@ -838,6 +847,15 @@ def main():
             res["key"] = key
             cands.append(res)
 
+    # self-learning: purane signal ka result dekho, niyam update karo, phir naye signal chhanto
+    if learn:
+        try:
+            learn.update(state, candles, send, now)
+            cands = [r for r in cands if learn.allowed(state, r["name"], r, now)]
+            learn.maybe_report(state, send, now)
+        except Exception as e:
+            print("learn error:", e)
+
     # market map: 12 ghante mein ek baar, ya bada trend badle to 4 ghante baad
     mkey = "|".join(trend_key)
     last_map = state.get("_mapts")
@@ -865,6 +883,11 @@ def main():
     for r in cands:
         send(build_msg(r["name"], r))
         state[r["key"]] = {"sig": r["signal"], "ts": now}
+        if learn:
+            try:
+                learn.record(state, r["name"], r, now)
+            except Exception as e:
+                print("learn record error:", e)
 
     if "_v5" not in state:
         send(
@@ -892,6 +915,14 @@ def main():
             "15 minute ke chhote trade band. Signal ka message bhi chhota aur saaf hoga."
         )
         state["_v7"] = True
+    if "_v8" not in state:
+        send(
+            "\u2705 Signal bot v8 chalu ho gaya (khud seekhne wala).\n"
+            "Ab bot apne har signal ka result (SL ya TP1) track karega aur Telegram pe batayega. "
+            "Kam se kam 8 trade band hone ke baad wo khud niyam badlega: kharab chalne wale market/timeframe rokega "
+            "aur quality ki seema badhayega. Har hafte ek chhota seekhne ka report bhi aayega."
+        )
+        state["_v8"] = True
     if LAST_TELEGRAM["v"] != "not called":
         state["_telegram"] = LAST_TELEGRAM["v"]
     with open(STATE_FILE, "w") as f:
