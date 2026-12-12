@@ -1,6 +1,7 @@
-"""Signal alerts bot v6 - Weekly / Daily / 4 Hour / 1 Hour / 15 Minute signals + Market Map.
+"""Signal alerts bot v7 - Weekly / Daily / 4 Hour / 1 Hour signals + Market Map.
 
-Markets: Gold, EURUSD, GBPUSD, GBPJPY, USDJPY, BTC, ETH, SOL.
+Markets: Gold, EURUSD, GBPUSD, GBPJPY, USDJPY, BTC, ETH.
+(v7: Solana jaise chhote coins aur 15 minute ke chhote trade hata diye.)
 
 Har signal mein bada -> medium -> chhota timeframe teeno agree hona chahiye:
 
@@ -8,7 +9,6 @@ Har signal mein bada -> medium -> chhota timeframe teeno agree hona chahiye:
   DAILY SIGNAL    : trend Weekly, setup Daily,  trigger 4h      (lamba trade)
   4 HOUR SIGNAL   : trend Daily,  setup 4h,     trigger 1h
   1 HOUR SIGNAL   : trend 4h,     setup 1h,     trigger 15m
-  15 MINUTE SIGNAL: trend 1h,     setup 15m,    trigger 5m      (chhota, jaldi ka trade)
 
 Trend = EMA50 vs EMA200. Setup = SMC (structure, BOS/CHoCH, liquidity sweep, Order Block
 with displacement, FVG retest, premium/discount). Trigger = structure break + RSI.
@@ -29,7 +29,7 @@ MARKET MAP: har market ka seedha naksha - kahan se kahan SELL zone, kahan se
 kahan BUY zone, aur paas ki liquidity. 12 ghante mein ek baar (ya bada trend badle to 4 ghante ke baad).
 
 backtest.py: purane data pe rules ka test (backtest_request.txt se chalta hai).
-Har signal ke saath uske type ka backtest result bhi likha aata hai.
+Backtest result alag message mein aata hai, signal ke message mein nahi.
 
 Idea only, not financial advice. Pehle demo mein test karo.
 """
@@ -48,7 +48,6 @@ MARKETS = {
     "USDJPY": "USDJPY=X",
     "BTCUSD": "BTC-USD",
     "ETHUSD": "ETH-USD",
-    "SOLUSD": "SOL-USD",
 }
 PROFILES = [
     {"id": "W1", "short": "Weekly", "title": "WEEKLY SIGNAL (bahut bada trade)",
@@ -71,11 +70,6 @@ PROFILES = [
      "lo_secs": 900, "cooldown": 12 * 3600, "rr_cap": 5.0, "ext": 2,
      "hold": "Kuch ghante se 1-2 din ka trade.",
      "bt": "purana (v5) test thoda fayde mein tha (win 36%, avg +0.12R), spread ke baad kam ho sakta hai. v6 ka naya test chal raha hai."},
-    {"id": "M15", "short": "15 Minute", "title": "15 MINUTE SIGNAL (chhota trade)",
-     "hi": "h1", "mid": "m15", "lo": "m5", "labels": ("1h", "15m", "5m"),
-     "lo_secs": 300, "cooldown": 3 * 3600, "rr_cap": 3.0, "ext": 2,
-     "hold": "Chhota trade hai (kuch ghante), jaldi nikalna.",
-     "bt": "purana (v5) test thoda fayde mein tha (win 37%, avg +0.12R), lekin sirf 60 din ka data, spread ke baad kam ho sakta hai. v6 ka naya test chal raha hai."},
 ]
 FX_PIP = {"EURUSD": 1e-4, "GBPUSD": 1e-4, "USDJPY": 0.01, "GBPJPY": 0.01}
 STATE_FILE = "state.json"
@@ -132,7 +126,6 @@ def load(ticker):
         "h4": resample_4h(h1),
         "h1": h1,
         "m15": fetch(ticker, "15m", "5d"),
-        "m5": fetch(ticker, "5m", "5d"),
     }
     try:
         data["w1"] = fetch(ticker, "1wk", "5y")
@@ -640,8 +633,10 @@ def dist_txt(name, dist):
     if name in FX_PIP:
         return f"{dist / FX_PIP[name]:,.0f} pips"
     if name.startswith("GOLD"):
-        return f"{dist:,.0f} points"
-    return f"${dist:,.0f}"
+        return f"{dist:,.1f} points" if dist < 10 else f"{dist:,.0f} points"
+    if dist >= 100:
+        return f"${dist:,.0f}"
+    return f"${dist:,.2f}"
 
 
 def build_msg(name, r):
@@ -650,24 +645,13 @@ def build_msg(name, r):
     l_hi, l_mid, l_lo = prof["labels"]
     buy = r["signal"] == "BUY"
     icon = "\U0001F7E2" if buy else "\U0001F534"
-    structure = (
-        "structure " + ("bullish" if buy else "bearish")
-        if r["bias"] == r["signal"]
-        else "structure palat raha hai (sweep ke baad)"
-    )
-    med = f"{structure}, " + " + ".join(r["zones"]) + " zone retest"
-    if r.get("event"):
-        med += f", {r['event']}"
-    if r.get("sweep_name"):
-        med += f", {r['sweep_name']} sweep hui"
     lines = [
         f"{icon} {prof['title']}",
         f"{r['signal']}: {name}   [Grade {r['grade']}, score {r['score']}/{MAX_SCORE}]",
-        "",
-        f"TREND ({l_hi}): {'uptrend' if buy else 'downtrend'}, EMA50 {'>' if buy else '<'} EMA200",
-        f"SETUP ({l_mid}): {med}",
-        f"TRIGGER ({l_lo}): structure break, entry confirm (RSI {r['rsi_lo']:.0f})",
-        "Quality: " + ", ".join(r["why"]),
+        f"Trend ({l_hi}): {'uptrend' if buy else 'downtrend'} | Setup ({l_mid}): "
+        + " + ".join(r["zones"])
+        + f" zone retest | Trigger ({l_lo}): structure break",
+        "Kyun: " + ", ".join(r["why"]),
         "",
         f"Entry (Yahoo): {fmt(p, p)}",
         f"Stop loss: {fmt(p, r['sl'])}  ({dist_txt(name, r['sl_d'])})",
@@ -678,32 +662,15 @@ def build_msg(name, r):
             f"TP2 (1:{r['rr']:.1f}): {fmt(p, r['tp2'])}  (+{dist_txt(name, r['tp2'] - p)}, next liquidity)"
         )
     lines.append(prof["hold"])
-    lines.append("Backtest: " + prof["bt"])
-
-    lines.append("")
-    way = "upar" if buy else "neeche"
     if r["ext"]:
-        lines.append(f"AAGE KA RASTA (target ke baad, {way} ke levels):")
-        for i, lv in enumerate(r["ext"], 1):
-            lines.append(f"  Level {i}: {fmt(p, lv)}  (entry se {dist_txt(name, lv - p)})")
-        if r["strong"]:
-            lines.append(
-                "Trend strong hai, to aage jaane ki chance hai. TP2 (ya TP1) pe SL peeche "
-                "le aao aur bacha hissa Level 1 tak chhod do. Ya pullback aaye to naya trade lo."
-            )
-        else:
-            lines.append(
-                "Trend itna strong nahi hai, to target pe poora nikalna better hai. "
-                "Aage ke ye levels sirf dhyan ke liye hain."
-            )
+        tail = " Trend strong hai, bacha hissa chhod sakte ho." if r["strong"] else " Trend itna strong nahi, target pe poora nikalo."
+        lines.append("Target ke aage ke levels: " + ", ".join(fmt(p, lv) for lv in r["ext"]) + "." + tail)
     else:
-        lines.append("Target ke aage koi saaf liquidity level nahi dikha, target pe poora nikal lo.")
-    lines.append("(Ye guarantee nahi, sirf agle levels hain.)")
-
+        lines.append("Target ke aage koi saaf level nahi, target pe poora nikal lo.")
     lines.append("")
     lines.append(
-        "XM ka price alag ho toh XM ke current price se utni hi doori pe SL/TP lagao. "
-        "Ek trade mein account ka 1% se zyada risk mat lo. Sirf ek idea hai, pehle demo mein lo."
+        "XM ka price alag ho to XM ke price se utni hi doori pe SL/TP lagao. "
+        "Ek trade mein account ka 1% se zyada risk mat lo. Pehle demo mein lo."
     )
     return "\n".join(lines)
 
@@ -902,8 +869,8 @@ def main():
     if "_v5" not in state:
         send(
             "\u2705 Signal bot v5 chalu ho gaya.\n"
-            "Ab 5 type ke signal: WEEKLY, DAILY, 4 HOUR, 1 HOUR, 15 MINUTE. "
-            "Markets: Gold, EURUSD, GBPUSD, GBPJPY, USDJPY, BTC, ETH, SOL. "
+            "Signal: WEEKLY, DAILY, 4 HOUR, 1 HOUR. "
+            "Markets: Gold, EURUSD, GBPUSD, GBPJPY, USDJPY, BTC, ETH. "
             "Saath mein MARKET MAP bhi aayega (kahan se kahan SELL, kahan se kahan BUY). "
             "Signal kam aayenge, lekin quality wale. Koi bhi bot 100% sahi nahi hota, demo mein test karo."
         )
@@ -918,6 +885,13 @@ def main():
             "Naya backtest result alag message mein aayega. Koi bhi bot 100% sahi nahi hota, demo mein test karo."
         )
         state["_v6"] = True
+    if "_v7" not in state:
+        send(
+            "\u2705 Signal bot v7 chalu ho gaya.\n"
+            "Ab sirf bade markets: Gold, BTC, ETH aur forex. Solana jaise chhote coins aur "
+            "15 minute ke chhote trade band. Signal ka message bhi chhota aur saaf hoga."
+        )
+        state["_v7"] = True
     if LAST_TELEGRAM["v"] != "not called":
         state["_telegram"] = LAST_TELEGRAM["v"]
     with open(STATE_FILE, "w") as f:
