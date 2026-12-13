@@ -7,6 +7,12 @@ TIMEFRAME NIYAM (user ke): sirf Weekly, Daily, 4H aur 1H.
   - 1H se neeche koi analysis / signal nahi.
   - Monthly bilkul nahi (na signal, na bias, na data).
   - Top-down: Weekly (bada trend) -> Daily (bias + levels) -> 4H (setup) -> 1H (entry).
+
+SESSION LIQUIDITY (user ke): Asia, London, New York ka High/Low bhi liquidity pool hai.
+  - Jab ye level sweep hoga (wick paar + wapas andar close), uske baad CHoCH + strong OB + R:R 1:5 mile
+    to usi ka entry aayega. Baaki saare strict rules same.
+  - Ye levels sirf 1H aur 4H setup ke liye (UTC: Asia 00-07, London 07-13, New York 13-21).
+  - Ye levels TP target ke liye bhi kaam aate hain.
 Ye patch v9 aur v10 dono pe lagta hai (v10 import hone se pehle), isliye fallback mein bhi yahi niyam chalenge.
 """
 import signal_bot_v9 as v9
@@ -19,6 +25,9 @@ v9.PROFILES = [
     {"id": "W1", "short": "1W", "hi": "w1", "mid": "w1", "up": None, "mid_secs": 7 * 86400, "cool": 14 * 86400},
 ]
 v9.TF_NAME = {"h1": "1H", "h4": "4H", "d1": "Daily", "w1": "Weekly"}
+
+# UTC ghante: (start, end)
+SESSIONS = {"Asia": (0, 7), "London": (7, 13), "NY": (13, 21)}
 
 
 def _load_no_monthly(ticker):
@@ -33,17 +42,38 @@ def _load_no_monthly(ticker):
 
 v9.load = _load_no_monthly
 
-_orig_key_levels = v9.key_levels
 
-
-def _key_levels_no_monthly(mid, hi, mid_secs, now_ts):
-    out = _orig_key_levels(mid, hi, mid_secs, now_ts)
-    if mid_secs >= 7 * 86400:  # weekly setup: monthly high/low nahi, pichhle hafte ka high/low
-        out = {("PWH" if k == "PMH" else "PWL" if k == "PML" else k): v for k, v in out.items()}
+def _session_levels(mid, now_ts):
+    """Har session ka sabse haal ka POORA ho chuka High/Low. Keys: AsiaH, AsiaL, LondonH, LondonL, NYH, NYL."""
+    out = {}
+    today = now_ts // 86400
+    for nm, (sh, eh) in SESSIONS.items():
+        for back in range(0, 4):
+            day = today - back
+            s, e = day * 86400 + sh * 3600, day * 86400 + eh * 3600
+            if e > now_ts:  # session abhi chal raha hai ya aaya nahi
+                continue
+            rows = [r for r in mid if s <= r[0] < e]
+            if rows:
+                out[nm + "H"] = max(r[2] for r in rows)
+                out[nm + "L"] = min(r[3] for r in rows)
+                break
     return out
 
 
-v9.key_levels = _key_levels_no_monthly
+_orig_key_levels = v9.key_levels
+
+
+def _key_levels_custom(mid, hi, mid_secs, now_ts):
+    out = _orig_key_levels(mid, hi, mid_secs, now_ts)
+    if mid_secs >= 7 * 86400:  # weekly setup: monthly high/low nahi, pichhle hafte ka high/low
+        out = {("PWH" if k == "PMH" else "PWL" if k == "PML" else k): v for k, v in out.items()}
+    if mid_secs <= 14400:  # 1H / 4H: session liquidity bhi
+        out.update(_session_levels(mid, now_ts))
+    return out
+
+
+v9.key_levels = _key_levels_custom
 
 if __name__ == "__main__":
     try:
