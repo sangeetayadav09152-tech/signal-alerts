@@ -57,10 +57,10 @@
     "ts": 1797144544
   },
   "_v10_funnel": {
-    "market_closed": 230,
-    "no_choch": 44,
-    "bias_unclear": 38,
-    "no_retest": 10
+    "market_closed": 250,
+    "no_choch": 48,
+    "bias_unclear": 41,
+    "no_retest": 11
   },
   "_v10": true,
   "_v10_report": 1797144544
