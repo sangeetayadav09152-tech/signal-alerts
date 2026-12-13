@@ -25,5 +25,5 @@ jobs:
         run: |
           git config user.name "signal-bot"
           git config user.email "bot@users.noreply.github.com"
-          state.json journal.csv
+          git add state.json journal.csv
           git diff --cached --quiet || (git commit -m "update state" && git push)
