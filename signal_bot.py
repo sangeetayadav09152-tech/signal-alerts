@@ -1,9 +1,14 @@
-"""Launcher: workflow `python signal_bot.py` chalata hai, ab ye v9 (strict SMC) chalata hai.
+"""Launcher: workflow `python signal_bot.py` chalata hai.
 
-Purana v8 code git history mein hai (commit 26a15145af0e948d8f91cf9d8a9e80712de05c2d).
-Naya code: signal_bot_v9.py
+Ab ye v10 (v9 strict SMC + diagnosis + WATCH alerts + paper-trade seekhna) chalata hai.
+Agar v10 load hone mein kuch bhi fail ho to seedha v9 chalega, taaki bot band na ho.
 """
 import signal_bot_v9
 
 if __name__ == "__main__":
-    signal_bot_v9.main()
+    try:
+        import signal_bot_v10 as bot
+    except Exception as e:
+        print("v10 load error, v9 chal raha hai:", type(e).__name__, e)
+        bot = signal_bot_v9
+    bot.main()
