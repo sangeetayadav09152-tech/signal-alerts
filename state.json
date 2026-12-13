@@ -57,9 +57,9 @@
     "ts": 1797144544
   },
   "_v10_funnel": {
-    "market_closed": 30,
-    "no_choch": 4,
-    "bias_unclear": 6,
+    "market_closed": 50,
+    "no_choch": 8,
+    "bias_unclear": 10,
     "no_retest": 2
   },
   "_v10": true,
