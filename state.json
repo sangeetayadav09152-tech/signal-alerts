@@ -51,17 +51,21 @@
   "_v9_report": 1797097245,
   "_v9": true,
   "_v10_shadow": [],
-  "_v10_watch_n": 1,
+  "_v10_watch_n": 2,
   "_v10_w|ETHUSD|W1": {
     "sig": "SELL",
     "ts": 1797144544
   },
   "_v10_funnel": {
     "market_closed": 286,
-    "no_choch": 58,
-    "bias_unclear": 49,
-    "no_retest": 13
+    "no_choch": 72,
+    "bias_unclear": 61,
+    "no_retest": 15
   },
   "_v10": true,
-  "_v10_report": 1797144544
+  "_v10_report": 1797144544,
+  "_v10_w|GBPJPY|H1": {
+    "sig": "SELL",
+    "ts": 1797208893
+  }
 }
