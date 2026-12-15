@@ -1,7 +1,8 @@
 """Launcher: workflow `python signal_bot.py` chalata hai.
 
-Ab ye v10 (v9 strict SMC + diagnosis + WATCH alerts + paper-trade seekhna) chalata hai.
-Agar v10 load hone mein kuch bhi fail ho to seedha v9 chalega, taaki bot band na ho.
+Ab ye v11 (v10 + 1:3/1:2 achhe setups + har 4 ghante Market watch) chalata hai.
+v11 load na ho to v10 (v9 strict SMC + diagnosis + WATCH alerts + paper-trade), wo bhi na ho to seedha v9,
+taaki bot band na ho.
 
 TIMEFRAME NIYAM (user ke): trade sirf Weekly, Daily, 4H aur 1H pe.
   - 1H se neeche koi analysis / signal nahi.
@@ -10,11 +11,11 @@ TIMEFRAME NIYAM (user ke): trade sirf Weekly, Daily, 4H aur 1H pe.
   - Top-down: Monthly (bada trend) -> Weekly -> Daily (bias + levels) -> 4H (setup) -> 1H (entry).
 
 SESSION LIQUIDITY (user ke): Asia, London, New York ka High/Low bhi liquidity pool hai.
-  - Jab ye level sweep hoga (wick paar + wapas andar close), uske baad CHoCH + strong OB + R:R 1:5 mile
+  - Jab ye level sweep hoga (wick paar + wapas andar close), uske baad CHoCH + strong OB + R:R mile
     to usi ka entry aayega. Baaki saare strict rules same.
   - Ye levels sirf 1H aur 4H setup ke liye (UTC: Asia 00-07, London 07-13, New York 13-21).
   - Ye levels TP target ke liye bhi kaam aate hain.
-Ye patch v9 aur v10 dono pe lagta hai (v10 import hone se pehle), isliye fallback mein bhi yahi niyam chalenge.
+Ye patch v9, v10 aur v11 teeno pe lagta hai (v10/v11 import hone se pehle), isliye fallback mein bhi yahi niyam chalenge.
 """
 import signal_bot_v9 as v9
 
@@ -81,9 +82,11 @@ def _key_levels_custom(mid, hi, mid_secs, now_ts):
 v9.key_levels = _key_levels_custom
 
 if __name__ == "__main__":
-    try:
-        import signal_bot_v10 as bot
-    except Exception as e:
-        print("v10 load error, v9 chal raha hai:", type(e).__name__, e)
-        bot = v9
+    bot = v9
+    for modname in ("signal_bot_v11", "signal_bot_v10"):
+        try:
+            bot = __import__(modname)
+            break
+        except Exception as e:
+            print(modname, "load error, agla fallback:", type(e).__name__, e)
     bot.main()
