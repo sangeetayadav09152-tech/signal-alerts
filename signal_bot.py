@@ -1,8 +1,8 @@
 """Launcher: workflow `python signal_bot.py` chalata hai.
 
-Ab ye v11 (v10 + 1:3/1:2 achhe setups + har 4 ghante Market watch) chalata hai.
-v11 load na ho to v10 (v9 strict SMC + diagnosis + WATCH alerts + paper-trade), wo bhi na ho to seedha v9,
-taaki bot band na ho.
+Ab ye v12 (v11 + LIMIT order signals: OB zone tak price aane ka intezaar nahi, pehle se pending order) chalata hai.
+v12 load na ho to v11 (v10 + 1:3/1:2 achhe setups + har 4 ghante Market watch), phir v10 (v9 strict SMC + diagnosis +
+WATCH alerts + paper-trade), wo bhi na ho to seedha v9, taaki bot band na ho.
 
 TIMEFRAME NIYAM (user ke): trade sirf Weekly, Daily, 4H aur 1H pe.
   - 1H se neeche koi analysis / signal nahi.
@@ -15,7 +15,7 @@ SESSION LIQUIDITY (user ke): Asia, London, New York ka High/Low bhi liquidity po
     to usi ka entry aayega. Baaki saare strict rules same.
   - Ye levels sirf 1H aur 4H setup ke liye (UTC: Asia 00-07, London 07-13, New York 13-21).
   - Ye levels TP target ke liye bhi kaam aate hain.
-Ye patch v9, v10 aur v11 teeno pe lagta hai (v10/v11 import hone se pehle), isliye fallback mein bhi yahi niyam chalenge.
+Ye patch v9, v10, v11 aur v12 sabpe lagta hai (v10/v11/v12 import hone se pehle), isliye fallback mein bhi yahi niyam chalenge.
 """
 import signal_bot_v9 as v9
 
@@ -83,7 +83,7 @@ v9.key_levels = _key_levels_custom
 
 if __name__ == "__main__":
     bot = v9
-    for modname in ("signal_bot_v11", "signal_bot_v10"):
+    for modname in ("signal_bot_v12", "signal_bot_v11", "signal_bot_v10"):
         try:
             bot = __import__(modname)
             break
