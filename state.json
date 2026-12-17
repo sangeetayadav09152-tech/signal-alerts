@@ -67,18 +67,18 @@
       "res": 0.97
     }
   ],
-  "_v10_watch_n": 13,
+  "_v10_watch_n": 14,
   "_v10_w|ETHUSD|W1": {
     "sig": "SELL",
     "ts": 1797144544
   },
   "_v10_funnel": {
     "market_closed": 286,
-    "no_choch": 1324,
-    "bias_unclear": 1110,
-    "no_retest": 194,
+    "no_choch": 1338,
+    "bias_unclear": 1120,
+    "no_retest": 197,
     "rr_low": 2,
-    "no_sweep": 162,
+    "no_sweep": 163,
     "ob_weak": 54,
     "no_ob": 18
   },
@@ -90,7 +90,7 @@
   },
   "_v10_w|BTCUSD|H1": {
     "sig": "SELL",
-    "ts": 1797215767
+    "ts": 1797551554
   },
   "_v10_w|ETHUSD|H1": {
     "sig": "SELL",
