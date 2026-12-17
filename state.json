@@ -74,11 +74,11 @@
   },
   "_v10_funnel": {
     "market_closed": 286,
-    "no_choch": 1294,
-    "bias_unclear": 1090,
-    "no_retest": 190,
+    "no_choch": 1309,
+    "bias_unclear": 1100,
+    "no_retest": 192,
     "rr_low": 2,
-    "no_sweep": 160,
+    "no_sweep": 161,
     "ob_weak": 54,
     "no_ob": 18
   },
