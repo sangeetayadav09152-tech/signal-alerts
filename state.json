@@ -74,11 +74,11 @@
   },
   "_v10_funnel": {
     "market_closed": 286,
-    "no_choch": 1016,
-    "bias_unclear": 870,
-    "no_retest": 144,
+    "no_choch": 1030,
+    "bias_unclear": 880,
+    "no_retest": 145,
     "rr_low": 1,
-    "no_sweep": 117,
+    "no_sweep": 120,
     "ob_weak": 44
   },
   "_v10": true,
@@ -113,7 +113,7 @@
     "ts": 1797321573
   },
   "_v11": true,
-  "_v11_bucket": 124825,
+  "_v11_bucket": 124826,
   "_v10_w|USDJPY|H1": {
     "sig": "BUY",
     "ts": 1797396593
