@@ -1,6 +1,7 @@
 """Launcher: workflow `python signal_bot.py` chalata hai.
 
 Ab ye v14 (v13 + saaf Telegram signal message: sirf Entry / SL / TP) chalata hai.
+Backtest: repo mein backtest14_request.txt naya ho to backtest_gate us run mein backtest14 chalata hai.
 v14 load na ho to v13 (v12 + FIX: sweep ke baad structure break CHoCH ya BOS dono maane jate hain), phir
 v12 (v11 + LIMIT order signals), phir v11 (v10 + 1:3/1:2 achhe setups + har 4 ghante Market watch),
 phir v10 (v9 strict SMC + diagnosis + WATCH alerts + paper-trade), wo bhi na ho to seedha v9, taaki bot band na ho.
@@ -83,6 +84,14 @@ def _key_levels_custom(mid, hi, mid_secs, now_ts):
 v9.key_levels = _key_levels_custom
 
 if __name__ == "__main__":
+    try:  # backtest maanga gaya ho to is run mein sirf backtest (baaki 15-min run bot chalate hain)
+        import backtest_gate
+        if backtest_gate.run_if_requested():
+            raise SystemExit(0)
+    except SystemExit:
+        raise
+    except Exception as e:
+        print("backtest gate error:", type(e).__name__, e)
     bot = v9
     for modname in ("signal_bot_v14", "signal_bot_v13", "signal_bot_v12", "signal_bot_v11", "signal_bot_v10"):
         try:
