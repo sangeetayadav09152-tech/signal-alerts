@@ -5,7 +5,7 @@
   "USDJPY": "SELL",
   "BTCUSD": "SELL",
   "ETHUSD": "WAIT",
-  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":69,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
+  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":70,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
   "_dashkey": "GOLD (futures):UPDOWNDOWN|EURUSD:SIDEDOWNDOWN|GBPUSD:SIDEDOWNDOWN|GBPJPY:UPDOWNDOWN|USDJPY:UPUPUP|BTCUSD:SIDEDOWNDOWN|ETHUSD:DOWNDOWNDOWN",
   "_v3": true,
   "_bt_done": "v6-smc",
@@ -46,7 +46,7 @@
       "atr_ratio": 1.79,
       "setup": "OB+FVG",
       "idm": "LondonH (major)",
-      "pending": true,
+      "pending": false,
       "cur": 3675.60009765625,
       "ob_lo": 3712.60009765625,
       "ob_hi": 3731.800048828125,
@@ -54,8 +54,8 @@
       "tier": "C",
       "id": 1,
       "ts": 1797596866,
-      "out": null,
-      "res": null,
+      "out": "Cancelled",
+      "res": 0.0,
       "why": null
     }
   ],
@@ -102,20 +102,20 @@
       "res": 0.97
     }
   ],
-  "_v10_watch_n": 16,
+  "_v10_watch_n": 17,
   "_v10_w|ETHUSD|W1": {
     "sig": "SELL",
     "ts": 1797144544
   },
   "_v10_funnel": {
     "market_closed": 286,
-    "no_choch": 1563,
-    "bias_unclear": 1289,
-    "no_retest": 241,
+    "no_choch": 1574,
+    "bias_unclear": 1299,
+    "no_retest": 245,
     "rr_low": 2,
-    "no_sweep": 180,
-    "ob_weak": 57,
-    "no_ob": 35,
+    "no_sweep": 181,
+    "ob_weak": 58,
+    "no_ob": 36,
     "no_data": 1
   },
   "_v10": true,
@@ -126,7 +126,7 @@
   },
   "_v10_w|BTCUSD|H1": {
     "sig": "SELL",
-    "ts": 1797551554
+    "ts": 1797603263
   },
   "_v10_w|ETHUSD|H1": {
     "sig": "SELL",
