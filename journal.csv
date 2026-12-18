@@ -1,1 +1,2 @@
 id,date_utc,pair,tf,direction,entry,sl,tp,rr,setup,idm,htf_up_aligned,outcome,result_R,loss_reason
+1,2026-12-18 12:27,GOLD (futures),1H,SELL,3712.60009765625,3735.672185407366,3663.5907610212053,2.12,OB+FVG,LondonH (major),True,open,,
