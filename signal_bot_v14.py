@@ -1,0 +1,69 @@
+"""Signal bot v14 = v13 + SAAF Telegram message (user ke kehne pe).
+
+User ne kaha: Telegram pe bakwas nahi, sirf Entry / SL / TP, poore number ke saath, aur kuch nahi.
+
+v14 KYA KARTA HAI (sirf message badalta hai, trading rules bilkul v13 wale):
+  1. Signal message ab sirf 4 line:
+        🔴 SELL LIMIT | GOLD | 4H | A+
+        Entry: 6089.40
+        SL: 6104.20
+        TP: 6045.00
+     (LIMIT tab likha aata hai jab order zone ke edge pe lagana hai.) Last mein quality: A+ / B / C.
+  2. "SL hit" message se lambi "Wajah" line hata di (wajah state.json / journal.csv mein ab bhi seve hoti hai).
+  3. "Signal bot vXX chalu" wale announcement aur "Bot ne result se seekha" wale message ab Telegram pe nahi aate.
+     Bot ka seekhna (learning) pehle jaisa chalta rehta hai, bas uska message band.
+Baaki message (TP hit, BE, LIMIT fill/cancel, WATCH, Market watch, weekly report) pehle jaise.
+
+v14 load na ho to launcher (signal_bot.py) v13 / v12 / v11 / v10 / v9 chala deta hai.
+"""
+import re
+
+import signal_bot_v9 as v9
+import signal_bot_v13 as v13
+
+TIER_LABEL = {"A": "A+", "B": "B", "C": "C"}
+DROP_PREFIX = ("\u2705 Signal bot v", "\U0001F9E0")  # announcement aur "seekha" message
+
+
+def _pair(name):
+    return name.split(" (")[0]  # "GOLD (futures)" -> "GOLD"
+
+
+def signal_msg(r):
+    p = r["entry"]
+    icon = "\U0001F7E2" if r["sig"] == "BUY" else "\U0001F534"
+    kind = r["sig"] + (" LIMIT" if r.get("pending") else "")
+    tier = TIER_LABEL.get(r.get("tier", "A"), "A+")
+    return "\n".join([
+        f"{icon} {kind} | {_pair(r['name'])} | {r['short']} | {tier}",
+        f"Entry: {v9.fmt(p, p)}",
+        f"SL: {v9.fmt(p, r['sl'])}",
+        f"TP: {v9.fmt(p, r['tp'])}",
+    ])
+
+
+v9.signal_msg = signal_msg  # v9.main har baar module ka signal_msg dhoondhta hai, to ye v11/v12 ke patch ko bhi dhak deta hai
+
+_orig_send = v9.send
+
+
+def send(text):
+    try:
+        if text.startswith(DROP_PREFIX):
+            print("v14: Telegram pe nahi bheja:", text.split("\n")[0][:60])
+            return
+        text = re.sub(r"\nWajah:[^\n]*", "", text)
+    except Exception as e:  # filter fail ho to message jaisa hai waisa jaye
+        print("v14 send filter error:", type(e).__name__, e)
+    return _orig_send(text)
+
+
+v9.send = send
+
+
+def main():
+    v13.main()
+
+
+if __name__ == "__main__":
+    main()
