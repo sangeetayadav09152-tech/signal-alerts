@@ -5,7 +5,7 @@
   "USDJPY": "SELL",
   "BTCUSD": "SELL",
   "ETHUSD": "WAIT",
-  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":70,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
+  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":71,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
   "_dashkey": "GOLD (futures):UPDOWNDOWN|EURUSD:SIDEDOWNDOWN|GBPUSD:SIDEDOWNDOWN|GBPJPY:UPDOWNDOWN|USDJPY:UPUPUP|BTCUSD:SIDEDOWNDOWN|ETHUSD:DOWNDOWNDOWN",
   "_v3": true,
   "_bt_done": "v6-smc",
@@ -56,6 +56,40 @@
       "ts": 1797596866,
       "out": "Cancelled",
       "res": 0.0,
+      "why": null
+    },
+    {
+      "name": "GBPUSD",
+      "pid": "H1",
+      "short": "1H",
+      "sig": "SELL",
+      "entry": 1.279410481452942,
+      "sl": 1.2821572695459638,
+      "tp": 1.2723502210208348,
+      "rr": 2.57,
+      "score": 6.5,
+      "f": {
+        "major_idm": true,
+        "htf2": true,
+        "deep_pd": true,
+        "fvg": true,
+        "bias_mid": true,
+        "rr_high": false
+      },
+      "mid_secs": 3600,
+      "atr_ratio": 1.83,
+      "setup": "OB+FVG",
+      "idm": "PDH (major)",
+      "pending": true,
+      "cur": 1.2769272327423096,
+      "ob_lo": 1.279410481452942,
+      "ob_hi": 1.2808361053466797,
+      "ttl": 86400,
+      "tier": "C",
+      "id": 2,
+      "ts": 1797630306,
+      "out": null,
+      "res": null,
       "why": null
     }
   ],
@@ -109,13 +143,13 @@
   },
   "_v10_funnel": {
     "market_closed": 286,
-    "no_choch": 1697,
-    "bias_unclear": 1409,
-    "no_retest": 287,
+    "no_choch": 1708,
+    "bias_unclear": 1419,
+    "no_retest": 291,
     "rr_low": 3,
-    "no_sweep": 192,
-    "ob_weak": 68,
-    "no_ob": 47,
+    "no_sweep": 193,
+    "ob_weak": 69,
+    "no_ob": 48,
     "no_data": 1
   },
   "_v10": true,
@@ -173,5 +207,9 @@
     "sig": "SELL",
     "ts": 1797596866
   },
-  "_v9_seq": 1
+  "_v9_seq": 2,
+  "_v9|GBPUSD|H1": {
+    "sig": "SELL",
+    "ts": 1797630306
+  }
 }
