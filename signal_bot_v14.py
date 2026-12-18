@@ -10,9 +10,10 @@ v14 KYA KARTA HAI (sirf message badalta hai, trading rules bilkul v13 wale):
         TP: 6045.00
      (LIMIT tab likha aata hai jab order zone ke edge pe lagana hai.) Last mein quality: A+ / B / C.
   2. "SL hit" message se lambi "Wajah" line hata di (wajah state.json / journal.csv mein ab bhi seve hoti hai).
-  3. "Signal bot vXX chalu" wale announcement aur "Bot ne result se seekha" wale message ab Telegram pe nahi aate.
-     Bot ka seekhna (learning) pehle jaisa chalta rehta hai, bas uska message band.
-Baaki message (TP hit, BE, LIMIT fill/cancel, WATCH, Market watch, weekly report) pehle jaise.
+  3. Ye saare message ab Telegram pe nahi aate: "Signal bot vXX chalu" announcement, "Bot ne result se seekha",
+     WATCH alert, har 4 ghante ka Market watch, weekly / 30-din report.
+     Bot ka seekhna, paper-trade tracking aur journal.csv / state.json pehle jaisa chalta rehta hai, bas message band.
+Telegram pe sirf: signal (Entry/SL/TP), TP hit, SL hit, BE, LIMIT fill / cancel.
 
 v14 load na ho to launcher (signal_bot.py) v13 / v12 / v11 / v10 / v9 chala deta hai.
 """
@@ -22,7 +23,14 @@ import signal_bot_v9 as v9
 import signal_bot_v13 as v13
 
 TIER_LABEL = {"A": "A+", "B": "B", "C": "C"}
-DROP_PREFIX = ("\u2705 Signal bot v", "\U0001F9E0")  # announcement aur "seekha" message
+DROP_PREFIX = (
+    "\u2705 Signal bot v",        # "bot vXX chalu" announcement
+    "\U0001F9E0",                 # "Bot ne result se seekha"
+    "\U0001F440 WATCH",           # WATCH alert
+    "\U0001F552 Market watch",    # har 4 ghante ka Market watch
+    "\U0001F4CA Hafte ka report", # v10 weekly report
+    "\U0001F4DA Pichhle 30 din",  # v9 30-din report
+)
 
 
 def _pair(name):
