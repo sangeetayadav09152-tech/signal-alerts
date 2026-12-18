@@ -1,0 +1,29 @@
+🧪 BACKTEST (live v13 rules, purana data)
+Period: ~33.2 mahine, 7 market. Spread/slippage count nahi.
+Signal: 74 trade (~0.5 per hafta), LIMIT cancel: 96
+
+BOT JAISA CHALTA HAI (poora TP, +2R pe BE):
+74 trade | jeet 22% | haar 68% | BE 11% | avg +0.01R | total +0.4R
+
+AADHA PROFIT 1.5R PE (baaki TP tak):
+74 trade | jeet 41% | haar 58% | BE 1% | avg +0.06R | total +4.7R
+
+Quality-wise (bot jaisa):
+A+ (1:5+): 25 trade | jeet 8% | haar 80% | BE 12% | avg -0.31R | total -7.9R
+B (1:3-1:5): 21 trade | jeet 24% | haar 67% | BE 10% | avg +0.14R | total +3.0R
+C (1:2-1:3): 28 trade | jeet 32% | haar 57% | BE 11% | avg +0.19R | total +5.3R
+
+Timeframe-wise (bot jaisa):
+H1: 61 trade | jeet 21% | haar 69% | BE 10% | avg -0.02R | total -1.2R
+H4: 5 trade | jeet 40% | haar 60% | BE 0% | avg +0.60R | total +3.0R
+D1: 5 trade | jeet 20% | haar 60% | BE 20% | avg +0.13R | total +0.6R
+W1: 3 trade | jeet 0% | haar 67% | BE 33% | avg -0.67R | total -2.0R
+
+Market-wise (bot jaisa):
+GOLD: 11 trade | jeet 36% | haar 55% | BE 9% | avg +0.70R | total +7.8R
+EURUSD: 14 trade | jeet 21% | haar 79% | BE 0% | avg -0.28R | total -3.9R
+GBPUSD: 10 trade | jeet 10% | haar 70% | BE 20% | avg -0.44R | total -4.4R
+GBPJPY: 13 trade | jeet 46% | haar 38% | BE 15% | avg +1.26R | total +16.4R
+USDJPY: 12 trade | jeet 17% | haar 83% | BE 0% | avg -0.37R | total -4.4R
+BTCUSD: 8 trade | jeet 0% | haar 88% | BE 12% | avg -0.88R | total -7.0R
+ETHUSD: 6 trade | jeet 0% | haar 67% | BE 33% | avg -0.67R | total -4.0R
