@@ -142,10 +142,10 @@
     "ts": 1797144544
   },
   "_v10_funnel": {
-    "market_closed": 642,
-    "no_choch": 1911,
-    "bias_unclear": 1596,
-    "no_retest": 353,
+    "market_closed": 662,
+    "no_choch": 1915,
+    "bias_unclear": 1599,
+    "no_retest": 354,
     "rr_low": 3,
     "no_sweep": 204,
     "ob_weak": 82,
