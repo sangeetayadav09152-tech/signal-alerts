@@ -12,9 +12,12 @@ v16 KYA KARTA HAI:
      to setup CHUP-CHAAP hata deta hai. Koi cancel message nahi, result mein nahi ginta.
   4. Signal bhejne ke BAAD ka update pehle jaisa: LIMIT fill, (fill se pehle TP / time khatam hone pe LIMIT cancel),
      SL / TP / BE.
+  5. Live price: GitHub secret TWELVE_DATA_KEY ho to forex / BTC / ETH ka live price Twelve Data se, warna Yahoo.
 Baaki sab v14 jaisa (saaf message, seekhna, journal). v16 load na ho to launcher v14 chala deta hai.
 """
+import calendar
 import json
+import os
 import time
 
 import signal_bot_v9 as v9
@@ -51,7 +54,34 @@ v9.send = send
 
 
 # ------------------------------------------------------------------ live data
-def _fetch_live(name):
+# Twelve Data (free key, secret TWELVE_DATA_KEY) sirf entry ke paas wale live price ke liye. Key na ho / error aaye
+# to Yahoo (pehle jaisa). GOLD jaanbujhkar nahi: bot GC=F (futures) se setup banata hai, Twelve Data ka XAU/USD
+# spot hai (price alag), isliye Gold ka live price bhi Yahoo GC=F se hi dekhte hain.
+TD_SYMBOL = {"EURUSD": "EUR/USD", "GBPUSD": "GBP/USD", "GBPJPY": "GBP/JPY", "USDJPY": "USD/JPY",
+             "BTCUSD": "BTC/USD", "ETHUSD": "ETH/USD"}
+
+
+def _fetch_td(name, key):
+    r = v9.requests.get(
+        "https://api.twelvedata.com/time_series",
+        params={"symbol": TD_SYMBOL[name], "interval": "5min", "outputsize": 300, "order": "ASC",
+                "timezone": "UTC", "apikey": key},
+        timeout=20,
+    )
+    r.raise_for_status()
+    js = r.json()
+    if js.get("status") == "error" or "values" not in js:
+        raise RuntimeError(str(js.get("message", "twelvedata error"))[:80])
+    rows = [
+        (calendar.timegm(time.strptime(v["datetime"], "%Y-%m-%d %H:%M:%S")),
+         float(v["open"]), float(v["high"]), float(v["low"]), float(v["close"]))
+        for v in js["values"]
+    ]
+    rows.sort()
+    return rows
+
+
+def _fetch_yahoo(name):
     """5 minute candle (abhi ban rahi candle ke saath). [(ts, o, h, l, c)]"""
     ticker = v9.MARKETS[name]
     r = v9.requests.get(
@@ -68,6 +98,18 @@ def _fetch_live(name):
         for t, o, h, l, c in zip(res["timestamp"], q["open"], q["high"], q["low"], q["close"])
         if None not in (o, h, l, c)
     ]
+
+
+def _fetch_live(name):
+    key = (os.environ.get("TWELVE_DATA_KEY") or "").strip()
+    if key and name in TD_SYMBOL:
+        try:
+            rows = _fetch_td(name, key)
+            if rows:
+                return rows
+        except Exception as e:  # limit / network: Yahoo pe wapas
+            print("v16 twelvedata error, Yahoo use kar rahe:", name, type(e).__name__, str(e)[:80])
+    return _fetch_yahoo(name)
 
 
 def _atr(rows, n=14):
