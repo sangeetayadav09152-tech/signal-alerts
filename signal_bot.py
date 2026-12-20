@@ -1,6 +1,7 @@
 """Launcher: workflow `python signal_bot.py` chalata hai.
 
-Ab ye v14 (v13 + saaf Telegram signal message: sirf Entry / SL / TP) chalata hai.
+Ab ye v16 (v14 + LIMIT signal sirf tab jab price entry ke paas aaye) chalata hai. v16 load na ho to v14
+(v13 + saaf Telegram signal message: sirf Entry / SL / TP).
 Backtest: repo mein backtest14_request.txt naya ho to backtest_gate us run mein backtest14 chalata hai.
 v14 load na ho to v13 (v12 + FIX: sweep ke baad structure break CHoCH ya BOS dono maane jate hain), phir
 v12 (v11 + LIMIT order signals), phir v11 (v10 + 1:3/1:2 achhe setups + har 4 ghante Market watch),
@@ -93,7 +94,7 @@ if __name__ == "__main__":
     except Exception as e:
         print("backtest gate error:", type(e).__name__, e)
     bot = v9
-    for modname in ("signal_bot_v14", "signal_bot_v13", "signal_bot_v12", "signal_bot_v11", "signal_bot_v10"):
+    for modname in ("signal_bot_v16", "signal_bot_v14", "signal_bot_v13", "signal_bot_v12", "signal_bot_v11", "signal_bot_v10"):
         try:
             bot = __import__(modname)
             break
