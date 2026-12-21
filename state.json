@@ -134,22 +134,38 @@
       "kind": "rr_low",
       "out": "TP",
       "res": 0.97
+    },
+    {
+      "id": 2,
+      "name": "USDJPY",
+      "pid": "H1",
+      "short": "1H",
+      "sig": "BUY",
+      "entry": 161.63900756835938,
+      "sl": 161.27588740757534,
+      "tp": 161.85928628104074,
+      "rr": 0.61,
+      "ts": 1797816739,
+      "kind": "rr_low",
+      "out": null,
+      "res": null
     }
   ],
-  "_v10_watch_n": 20,
+  "_v10_watch_n": 21,
   "_v10_w|ETHUSD|W1": {
     "sig": "SELL",
     "ts": 1797144544
   },
   "_v10_funnel": {
     "market_closed": 456,
-    "bias_unclear": 175,
-    "no_retest": 25,
-    "no_choch": 9,
+    "bias_unclear": 189,
+    "no_retest": 27,
+    "no_choch": 15,
     "no_sweep": 1,
-    "ob_weak": 3,
-    "no_ob": 2,
-    "sl_far": 1
+    "ob_weak": 6,
+    "no_ob": 4,
+    "sl_far": 1,
+    "rr_low": 1
   },
   "_v10": true,
   "_v10_report": 1797751562,
@@ -165,7 +181,7 @@
     "sig": "SELL",
     "ts": 1797704246
   },
-  "_v10_seq": 1,
+  "_v10_seq": 2,
   "_v10_w|GBPUSD|H1": {
     "sig": "SELL",
     "ts": 1797605789
@@ -186,7 +202,7 @@
   "_v11_bucket": 124848,
   "_v10_w|USDJPY|H1": {
     "sig": "BUY",
-    "ts": 1797628457
+    "ts": 1797816739
   },
   "_v12": true,
   "_v10_w|EURUSD|H1": {
