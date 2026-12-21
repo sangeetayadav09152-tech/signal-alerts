@@ -181,19 +181,19 @@
       "res": 0.61
     }
   ],
-  "_v10_watch_n": 24,
+  "_v10_watch_n": 25,
   "_v10_w|ETHUSD|W1": {
     "sig": "SELL",
     "ts": 1797144544
   },
   "_v10_funnel": {
     "market_closed": 456,
-    "bias_unclear": 399,
-    "no_retest": 67,
-    "no_choch": 78,
+    "bias_unclear": 413,
+    "no_retest": 72,
+    "no_choch": 81,
     "no_sweep": 1,
-    "ob_weak": 68,
-    "no_ob": 44,
+    "ob_weak": 72,
+    "no_ob": 46,
     "sl_far": 1,
     "rr_low": 6
   },
@@ -214,7 +214,7 @@
   "_v10_seq": 2,
   "_v10_w|GBPUSD|H1": {
     "sig": "SELL",
-    "ts": 1797827083
+    "ts": 1797873045
   },
   "_v10_w|GBPJPY|H4": {
     "sig": "SELL",
@@ -262,12 +262,12 @@
     "ts": 1797839445
   },
   "_v18_funnel": {
-    "cisd_old": 65,
-    "no_cisd": 39,
-    "rr_low": 5,
+    "cisd_old": 80,
+    "no_cisd": 48,
+    "rr_low": 6,
     "SIGNAL": 1,
-    "sl_far": 1,
-    "price_moved": 1
+    "sl_far": 2,
+    "price_moved": 3
   },
   "_v9|EURUSD|H1": {
     "sig": "SELL",
