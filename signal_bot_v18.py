@@ -19,7 +19,7 @@ v18 KYA KARTA HAI (naya, alag raasta; purana chain jaisa tha waisa hi neeche cha
        - Bias saaf na ho (range): sirf BADE level ka sweep aur R:R 1:3 ya zyada.
        - Bias trade ke ULTA ho: signal nahi.
        - Usse bada TF (up) ulta ho: signal nahi.
-  8. Telegram pe wahi saaf message: pair, direction, TF, "CISD", Entry, SL, TP.
+  8. Telegram pe sirf: pair, direction, Entry, SL, TP (TF / quality / reason kuch nahi).
   9. Har run mein diagnosis state.json ke _v18_funnel mein (kahan ruka: no_sweep / no_cisd / cisd_old ...).
 Baaki sab (learning, journal, TP / SL / BE track, v16 ka LIMIT near-price logic) pehle jaisa. Pehle CISD raasta dekha jata
 hai; wo na bane to purana chain (OB + retest / LIMIT) chalta hai.
@@ -29,7 +29,6 @@ v18 load na ho to launcher v17 chala deta hai.
 import time
 
 import signal_bot_v9 as v9
-import signal_bot_v14 as v14
 import signal_bot_v16 as v16
 import signal_bot_v17 as v17
 
@@ -44,7 +43,22 @@ LIVE_SANE_ATR = 3.0   # live price last candle ke close se itna hi door ho (gala
 STAGES = ["no_data", "market_closed", "bias_against", "no_sweep", "minor_sweep", "no_cisd", "cisd_old",
           "price_moved", "bad_up_tf", "sl_far", "no_target", "rr_low", "SIGNAL"]
 
-v14.TIER_LABEL["CISD"] = "CISD"  # signal title mein "| CISD" aayega
+
+def signal_msg(r):
+    """Telegram signal: sirf pair, direction, Entry, SL, TP (user ke kehne pe, aur kuch nahi).
+    Limit setup ke liye title mein " LIMIT |" rehta hai (v16 ka near-price filter isi se pehchanta hai)."""
+    p = r["entry"]
+    icon = "\U0001F7E2" if r["sig"] == "BUY" else "\U0001F534"
+    kind = r["sig"] + (" LIMIT" if r.get("pending") else "")
+    return "\n".join([
+        f"{icon} {kind} | {r['name'].split(' (')[0]}",
+        f"Entry: {v9.fmt(p, p)}",
+        f"SL: {v9.fmt(p, r['sl'])}",
+        f"TP: {v9.fmt(p, r['tp'])}",
+    ])
+
+
+v9.signal_msg = signal_msg  # v14 ke message (TF + quality wali line) ki jagah
 
 
 def _live_price(name, now, ref, a):
