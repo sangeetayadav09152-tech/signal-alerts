@@ -147,8 +147,8 @@
       "rr": 0.61,
       "ts": 1797816739,
       "kind": "rr_low",
-      "out": null,
-      "res": null
+      "out": "TP",
+      "res": 0.61
     }
   ],
   "_v10_watch_n": 23,
@@ -158,12 +158,12 @@
   },
   "_v10_funnel": {
     "market_closed": 456,
-    "bias_unclear": 231,
-    "no_retest": 35,
-    "no_choch": 30,
+    "bias_unclear": 245,
+    "no_retest": 39,
+    "no_choch": 34,
     "no_sweep": 1,
-    "ob_weak": 19,
-    "no_ob": 10,
+    "ob_weak": 23,
+    "no_ob": 12,
     "sl_far": 1,
     "rr_low": 1
   },
