@@ -3,6 +3,8 @@
 Backtest tab chalta hai jab repo mein backtest14_request.txt ho aur uska text backtest14_started.txt se alag ho.
 Shuru karte hi marker commit + push hota hai, taaki har 15 minute wale dusre run dobara backtest na chalayein.
 Backtest chalne wale run mein bot ka normal scan nahi hota (baaki 15-minute wale run bot chalate rehte hain).
+Request text mein "v18" ho to backtest v18 ke rules (CISD entry bina retest + purana chain) pe chalta hai,
+warna purane live rules (v13 chain) pe. v18 wale result mein alag se CISD entry ke numbers bhi aate hain.
 Result: Telegram + backtest14_result.txt (repo mein commit). Koi bhi dikkat aaye to bot normal chalta hai.
 """
 import os
@@ -37,6 +39,29 @@ def _commit_push(paths, msg):
     return True
 
 
+def _patch_v18(bt):
+    """backtest14 ka summary v18 ke liye: header theek + CISD entry ke alag numbers (TF-wise aur market-wise)."""
+    orig = bt.summarize
+
+    def summarize(results, smoke):
+        text = orig(results, smoke).replace("live v13 rules", "live v18 rules (CISD entry + purana chain)")
+        allt = [t for r in results.values() for t in r["trades"]]
+        cis = [t for t in allt if t["tier"] == "CISD"]
+        old = [t for t in allt if t["tier"] != "CISD"]
+        L = ["", "--- CISD ENTRY (bina retest) alag se ---",
+             "Bot jaisa: " + bt.line(cis, "live_r"),
+             "Aadha profit 1.5R pe: " + bt.line(cis, "half_r"),
+             "Purana chain (OB + retest): " + bt.line(old, "live_r"), "", "CISD timeframe-wise:"]
+        for pid in ("H1", "H4", "D1", "W1"):
+            L.append(f"{pid}: " + bt.line([t for t in cis if t["pid"] == pid], "live_r"))
+        L += ["", "CISD market-wise:"]
+        for nm in results:
+            L.append(f"{nm.split(' (')[0]}: " + bt.line([t for t in cis if t["name"] == nm], "live_r"))
+        return text + "\n" + "\n".join(L)
+
+    bt.summarize = summarize
+
+
 def run_if_requested():
     """True = backtest chala (bot ka normal scan is run mein nahi chalega). False = normal bot chalao."""
     if not os.path.exists(REQ):
@@ -58,7 +83,12 @@ def run_if_requested():
     if main_mod is not None:
         sys.modules.setdefault("signal_bot", main_mod)  # launcher dobara import na ho
     try:
+        use_v18 = "v18" in token.lower()
+        if use_v18:
+            import signal_bot_v18  # noqa: F401  v18 (aur v17..v10 chain) ke patch lag jate hain
         import backtest14
+        if use_v18:
+            _patch_v18(backtest14)
         backtest14.main()
     except Exception:
         err = traceback.format_exc()
