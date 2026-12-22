@@ -178,7 +178,7 @@
       "atr_ratio": 1.92,
       "setup": "OB+FVG",
       "idm": "AsiaH (major)",
-      "pending": true,
+      "pending": false,
       "cur": 1.2751524448394775,
       "ob_lo": 1.2769761085510254,
       "ob_hi": 1.2787070274353027,
@@ -187,9 +187,10 @@
       "cisd": 1.2771717309951782,
       "id": 5,
       "ts": 1797925195,
-      "out": null,
-      "res": null,
-      "why": null
+      "out": "Cancelled",
+      "res": 0.0,
+      "why": null,
+      "skip": "entry signal se pehle chhua"
     }
   ],
   "_v9_w": {
@@ -257,14 +258,14 @@
   },
   "_v10_funnel": {
     "market_closed": 456,
-    "bias_unclear": 679,
-    "no_retest": 131,
-    "no_choch": 154,
+    "bias_unclear": 693,
+    "no_retest": 133,
+    "no_choch": 159,
     "no_sweep": 6,
-    "ob_weak": 155,
-    "no_ob": 84,
+    "ob_weak": 159,
+    "no_ob": 86,
     "sl_far": 1,
-    "rr_low": 14
+    "rr_low": 15
   },
   "_v10": true,
   "_v10_report": 1797751562,
@@ -298,7 +299,7 @@
     "ts": 1797321573
   },
   "_v11": true,
-  "_v11_bucket": 124855,
+  "_v11_bucket": 124856,
   "_v10_w|USDJPY|H1": {
     "sig": "BUY",
     "ts": 1797816739
@@ -331,14 +332,14 @@
     "ts": 1797839445
   },
   "_v18_funnel": {
-    "cisd_old": 368,
-    "no_cisd": 229,
-    "rr_low": 26,
+    "cisd_old": 381,
+    "no_cisd": 239,
+    "rr_low": 27,
     "SIGNAL": 1,
-    "sl_far": 17,
-    "price_moved": 19,
+    "sl_far": 19,
+    "price_moved": 20,
     "no_sweep": 5,
-    "bad_up_tf": 2,
+    "bad_up_tf": 3,
     "no_target": 5
   },
   "_v9|EURUSD|H1": {
