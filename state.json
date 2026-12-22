@@ -121,6 +121,40 @@
       "out": null,
       "res": null,
       "why": null
+    },
+    {
+      "name": "GOLD (futures)",
+      "pid": "H4",
+      "short": "4H",
+      "sig": "SELL",
+      "entry": 3682.5,
+      "sl": 3739.4757620675223,
+      "tp": 3427.758522251674,
+      "rr": 4.47,
+      "score": 4.5,
+      "f": {
+        "major_idm": true,
+        "htf2": true,
+        "deep_pd": false,
+        "fvg": true,
+        "bias_mid": false,
+        "rr_high": false
+      },
+      "mid_secs": 14400,
+      "atr_ratio": 2.23,
+      "setup": "OB+FVG",
+      "idm": "NYH (major)",
+      "pending": true,
+      "cur": 3640.0,
+      "ob_lo": 3682.5,
+      "ob_hi": 3693.699951171875,
+      "ttl": 259200,
+      "tier": "B",
+      "id": 4,
+      "ts": 1797899237,
+      "out": null,
+      "res": null,
+      "why": null
     }
   ],
   "_v9_w": {
@@ -188,12 +222,12 @@
   },
   "_v10_funnel": {
     "market_closed": 456,
-    "bias_unclear": 553,
-    "no_retest": 99,
-    "no_choch": 116,
+    "bias_unclear": 567,
+    "no_retest": 103,
+    "no_choch": 121,
     "no_sweep": 2,
-    "ob_weak": 121,
-    "no_ob": 66,
+    "ob_weak": 124,
+    "no_ob": 68,
     "sl_far": 1,
     "rr_low": 14
   },
@@ -229,7 +263,7 @@
     "ts": 1797321573
   },
   "_v11": true,
-  "_v11_bucket": 124853,
+  "_v11_bucket": 124854,
   "_v10_w|USDJPY|H1": {
     "sig": "BUY",
     "ts": 1797816739
@@ -252,7 +286,7 @@
     "sig": "SELL",
     "ts": 1797596866
   },
-  "_v9_seq": 3,
+  "_v9_seq": 4,
   "_v9|GBPUSD|H1": {
     "sig": "SELL",
     "ts": 1797630306
@@ -262,11 +296,11 @@
     "ts": 1797839445
   },
   "_v18_funnel": {
-    "cisd_old": 245,
-    "no_cisd": 143,
+    "cisd_old": 262,
+    "no_cisd": 153,
     "rr_low": 9,
     "SIGNAL": 1,
-    "sl_far": 12,
+    "sl_far": 13,
     "price_moved": 7,
     "no_sweep": 1,
     "bad_up_tf": 2
@@ -274,5 +308,9 @@
   "_v9|EURUSD|H1": {
     "sig": "SELL",
     "ts": 1797867502
+  },
+  "_v9|GOLD (futures)|H4": {
+    "sig": "SELL",
+    "ts": 1797899237
   }
 }
