@@ -251,19 +251,19 @@
       "res": 0.61
     }
   ],
-  "_v10_watch_n": 28,
+  "_v10_watch_n": 29,
   "_v10_w|ETHUSD|W1": {
     "sig": "SELL",
     "ts": 1797144544
   },
   "_v10_funnel": {
     "market_closed": 456,
-    "bias_unclear": 777,
-    "no_retest": 145,
-    "no_choch": 193,
+    "bias_unclear": 791,
+    "no_retest": 149,
+    "no_choch": 199,
     "no_sweep": 6,
-    "ob_weak": 183,
-    "no_ob": 99,
+    "ob_weak": 185,
+    "no_ob": 101,
     "sl_far": 1,
     "rr_low": 15,
     "score_low": 1
@@ -317,7 +317,7 @@
   "_v13": true,
   "_v10_w|GOLD (futures)|H1": {
     "sig": "SELL",
-    "ts": 1797823723
+    "ts": 1797947636
   },
   "_v9|GOLD (futures)|H1": {
     "sig": "SELL",
@@ -333,14 +333,14 @@
     "ts": 1797839445
   },
   "_v18_funnel": {
-    "cisd_old": 456,
-    "no_cisd": 306,
-    "rr_low": 32,
+    "cisd_old": 468,
+    "no_cisd": 317,
+    "rr_low": 33,
     "SIGNAL": 1,
-    "sl_far": 24,
-    "price_moved": 32,
+    "sl_far": 25,
+    "price_moved": 33,
     "no_sweep": 5,
-    "bad_up_tf": 8,
+    "bad_up_tf": 10,
     "no_target": 5
   },
   "_v9|EURUSD|H1": {
