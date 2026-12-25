@@ -288,9 +288,9 @@
     "ts": 1797144544
   },
   "_v10_funnel": {
-    "market_closed": 636,
-    "bias_unclear": 2142,
-    "no_retest": 356,
+    "market_closed": 656,
+    "bias_unclear": 2149,
+    "no_retest": 357,
     "no_choch": 729,
     "no_sweep": 12,
     "ob_weak": 459,
@@ -331,7 +331,7 @@
     "ts": 1797321573
   },
   "_v11": true,
-  "_v11_bucket": 124876,
+  "_v11_bucket": 124877,
   "_v10_w|USDJPY|H1": {
     "sig": "BUY",
     "ts": 1797816739
@@ -364,16 +364,16 @@
     "ts": 1797839445
   },
   "_v18_funnel": {
-    "cisd_old": 1418,
-    "no_cisd": 1643,
-    "rr_low": 128,
+    "cisd_old": 1420,
+    "no_cisd": 1647,
+    "rr_low": 129,
     "SIGNAL": 6,
     "sl_far": 60,
     "price_moved": 144,
     "no_sweep": 11,
-    "bad_up_tf": 64,
+    "bad_up_tf": 65,
     "no_target": 15,
-    "market_closed": 180
+    "market_closed": 200
   },
   "_v9|EURUSD|H1": {
     "sig": "SELL",
