@@ -144,7 +144,7 @@
       "atr_ratio": 2.23,
       "setup": "OB+FVG",
       "idm": "NYH (major)",
-      "pending": true,
+      "pending": false,
       "cur": 3640.0,
       "ob_lo": 3682.5,
       "ob_hi": 3693.699951171875,
@@ -152,9 +152,10 @@
       "tier": "B",
       "id": 4,
       "ts": 1797899237,
-      "out": null,
-      "res": null,
-      "why": null
+      "out": "Cancelled",
+      "res": 0.0,
+      "why": null,
+      "skip": "time khatam"
     },
     {
       "name": "GBPUSD",
@@ -288,12 +289,12 @@
   },
   "_v10_funnel": {
     "market_closed": 472,
-    "bias_unclear": 1841,
-    "no_retest": 320,
-    "no_choch": 622,
+    "bias_unclear": 1855,
+    "no_retest": 322,
+    "no_choch": 631,
     "no_sweep": 12,
-    "ob_weak": 454,
-    "no_ob": 259,
+    "ob_weak": 455,
+    "no_ob": 261,
     "sl_far": 5,
     "rr_low": 18,
     "score_low": 1
@@ -363,14 +364,14 @@
     "ts": 1797839445
   },
   "_v18_funnel": {
-    "cisd_old": 1279,
-    "no_cisd": 1339,
+    "cisd_old": 1287,
+    "no_cisd": 1358,
     "rr_low": 107,
     "SIGNAL": 6,
     "sl_far": 56,
     "price_moved": 136,
     "no_sweep": 11,
-    "bad_up_tf": 32,
+    "bad_up_tf": 33,
     "no_target": 15,
     "market_closed": 16
   },
