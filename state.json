@@ -5,7 +5,7 @@
   "USDJPY": "SELL",
   "BTCUSD": "SELL",
   "ETHUSD": "WAIT",
-  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":83,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
+  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":84,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
   "_dashkey": "GOLD (futures):UPDOWNDOWN|EURUSD:SIDEDOWNDOWN|GBPUSD:SIDEDOWNDOWN|GBPJPY:UPDOWNDOWN|USDJPY:UPUPUP|BTCUSD:SIDEDOWNDOWN|ETHUSD:DOWNDOWNDOWN",
   "_v3": true,
   "_bt_done": "v6-smc",
@@ -222,6 +222,36 @@
       "out": "SL",
       "res": -1.0,
       "why": "other"
+    },
+    {
+      "name": "GBPUSD",
+      "pid": "H1",
+      "short": "1H",
+      "sig": "SELL",
+      "entry": 1.27818,
+      "sl": 1.280186241013663,
+      "tp": 1.2731480019433157,
+      "rr": 2.51,
+      "score": 3.5,
+      "f": {
+        "major_idm": true,
+        "htf2": true,
+        "deep_pd": false,
+        "fvg": false,
+        "bias_mid": false,
+        "rr_high": false
+      },
+      "mid_secs": 3600,
+      "atr_ratio": 1.64,
+      "setup": "CISD",
+      "tier": "CISD",
+      "idm": "AsiaH (major)",
+      "cisd": 1.2785271406173706,
+      "id": 7,
+      "ts": 1798422175,
+      "out": null,
+      "res": null,
+      "why": null
     }
   ],
   "_v9_w": {
@@ -282,20 +312,20 @@
       "res": 0.61
     }
   ],
-  "_v10_watch_n": 35,
+  "_v10_watch_n": 36,
   "_v10_w|ETHUSD|W1": {
     "sig": "SELL",
     "ts": 1798413773
   },
   "_v10_funnel": {
     "market_closed": 572,
-    "bias_unclear": 217,
+    "bias_unclear": 231,
     "sl_far": 29,
-    "no_choch": 14,
-    "ob_weak": 4,
-    "no_retest": 1,
-    "no_sweep": 1,
-    "no_ob": 2
+    "no_choch": 21,
+    "ob_weak": 5,
+    "no_retest": 4,
+    "no_sweep": 2,
+    "no_ob": 4
   },
   "_v10": true,
   "_v10_report": 1798356585,
@@ -332,7 +362,7 @@
   "_v11_bucket": 124890,
   "_v10_w|USDJPY|H1": {
     "sig": "BUY",
-    "ts": 1797816739
+    "ts": 1798422182
   },
   "_v12": true,
   "_v10_w|EURUSD|H1": {
@@ -352,24 +382,24 @@
     "sig": "SELL",
     "ts": 1798036198
   },
-  "_v9_seq": 6,
+  "_v9_seq": 7,
   "_v9|GBPUSD|H1": {
     "sig": "SELL",
-    "ts": 1797925195
+    "ts": 1798422175
   },
   "_v10_w|EURUSD|H4": {
     "sig": "SELL",
     "ts": 1797839445
   },
   "_v18_funnel": {
-    "cisd_old": 1603,
-    "no_cisd": 1955,
-    "rr_low": 283,
-    "SIGNAL": 6,
+    "cisd_old": 1610,
+    "no_cisd": 1967,
+    "rr_low": 286,
+    "SIGNAL": 7,
     "sl_far": 74,
-    "price_moved": 179,
-    "no_sweep": 12,
-    "bad_up_tf": 122,
+    "price_moved": 182,
+    "no_sweep": 13,
+    "bad_up_tf": 123,
     "no_target": 15,
     "market_closed": 1828
   },
