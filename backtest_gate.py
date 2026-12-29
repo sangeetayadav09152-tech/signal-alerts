@@ -5,7 +5,7 @@ Shuru karte hi marker commit + push hota hai, taaki har 15 minute wale dusre run
 Backtest chalne wale run mein bot ka normal scan nahi hota (baaki 15-minute wale run bot chalate rehte hain).
 Request text mein "v18" ho to backtest v18 ke rules (CISD entry bina retest + purana chain) pe chalta hai,
 warna purane live rules (v13 chain) pe. v18 wale result mein alag se CISD entry ke numbers bhi aate hain.
-Result: Telegram + backtest14_result.txt (repo mein commit). Koi bhi dikkat aaye to bot normal chalta hai.
+Result: backtest14_result.txt (repo mein commit). Telegram pe kuch nahi. Koi bhi dikkat aaye to bot normal chalta hai.
 """
 import os
 import subprocess
@@ -57,7 +57,13 @@ def _patch_v18(bt):
         L += ["", "CISD market-wise:"]
         for nm in results:
             L.append(f"{nm.split(' (')[0]}: " + bt.line([t for t in cis if t["name"] == nm], "live_r"))
-        return text + "\n" + "\n".join(L)
+        extra = ""
+        try:
+            import backtest_split
+            extra = backtest_split.section(bt.line, allt)
+        except Exception as e:
+            print("split test error:", type(e).__name__, e)
+        return text + "\n" + "\n".join(L) + extra
 
     bt.summarize = summarize
 
@@ -89,6 +95,7 @@ def run_if_requested():
         import backtest14
         if use_v18:
             _patch_v18(backtest14)
+        backtest14.v9.send = lambda text: None  # sirf is backtest run mein: Telegram pe result nahi
         backtest14.main()
     except Exception:
         err = traceback.format_exc()
