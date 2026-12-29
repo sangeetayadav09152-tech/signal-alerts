@@ -1,0 +1,38 @@
+name: mt5-trade
+on:
+  workflow_run:
+    workflows: ["signal-bot"]
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: mt5-trade
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.s.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: s
+        run: |
+          python3 -c "import json,time,mt5_trade as t; print('go=' + ('yes' if t.fresh_signals(json.load(open('state.json')), time.time()) else 'no'))" >> "$GITHUB_OUTPUT"
+  trade:
+    needs: check
+    if: needs.check.outputs.go == 'yes'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install MetaTrader5
+      - run: python mt5_trade.py
+        env:
+          MT5_LOGIN: ${{ secrets.MT5_LOGIN }}
+          MT5_PASSWORD: ${{ secrets.MT5_PASSWORD }}
+          MT5_SERVER: ${{ secrets.MT5_SERVER }}
