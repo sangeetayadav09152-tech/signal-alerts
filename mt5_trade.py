@@ -13,15 +13,18 @@ MIN_MARGIN, MAX_MARGIN = 20.0, 25.0
 MAX_AGE = 2 * 3600
 NEAR = 0.3  # entry se SL doori ka 30% tak = abhi market order
 LIMIT_LIFE = 24 * 3600
+CANCEL_WINDOW = 30 * 60  # signal band hone ke itni der tak pending order cancel karne jao
 TICK_WAIT = 30  # XM se price aane ka intezaar (second)
 NAMES = {"GOLD (futures)": "GOLD", "EURUSD": "EURUSD", "GBPUSD": "GBPUSD",
          "GBPJPY": "GBPJPY", "USDJPY": "USDJPY", "BTCUSD": "BTCUSD", "ETHUSD": "ETHUSD"}
 
 
 def fresh_signals(state, now):
-    return [t for t in state.get("_v9_trades", [])
-            if not t.get("out") and not t.get("pending") and t.get("name") in NAMES
-            and 0 <= now - t["ts"] <= MAX_AGE]
+    """Naye signal (order lagana) + abhi-abhi band hue signal (bacha pending order cancel karna)."""
+    mine = [t for t in state.get("_v9_trades", []) if t.get("name") in NAMES]
+    closed = [t for t in mine if t.get("out") and 0 <= now - t.get("closed_ts", 0) <= CANCEL_WINDOW]
+    new = [t for t in mine if not t.get("out") and not t.get("pending") and 0 <= now - t["ts"] <= MAX_AGE]
+    return closed + new  # pehle cancel, phir naye
 
 
 def symbol_pattern(name):
@@ -105,6 +108,25 @@ def gold_gap(mt5, symbol, tick):
     except Exception as e:
         print("Gold price farak nahi nikla:", e)
     return None
+
+
+def cancel(mt5, sig):
+    """Bot ke hisaab se trade khatam (TP/SL), par XM pe limit order abhi tak pending: hata do."""
+    tag = f"sig{sig['id']}-{int(sig['ts'])}"
+    orders = mt5.orders_get()
+    if orders is None:
+        raise RuntimeError("pending order padh nahi paye")
+    ok = True
+    for order in orders:
+        if order.comment != tag:
+            continue
+        result = mt5.order_send({"action": mt5.TRADE_ACTION_REMOVE, "order": order.ticket})
+        if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+            print("FAIL cancel", sig["name"], getattr(result, "retcode", None))
+            ok = False
+        else:
+            print("PENDING ORDER CANCEL", sig["name"], sig["out"])
+    return ok
 
 
 def place(mt5, sig):
@@ -199,7 +221,7 @@ def main():
         if account is None or account.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
             print("STOP: demo account nahi hai")
             return 1
-        ok = [place(mt5, s) for s in signals]
+        ok = [cancel(mt5, s) if s.get("out") else place(mt5, s) for s in signals]
         return 0 if all(ok) else 1
     finally:
         mt5.shutdown()

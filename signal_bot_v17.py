@@ -15,6 +15,9 @@ v17 KYA KARTA HAI:
 
 v17 load na ho to launcher v16 chala deta hai.
 """
+import json
+import time
+
 import signal_bot_v9 as v9
 import signal_bot_v16 as v16
 
@@ -131,8 +134,35 @@ except Exception as e:
     print("v17 funnel patch error:", type(e).__name__, e)
 
 
+def _closed_ids():
+    try:
+        with open(v9.STATE_FILE) as f:
+            return {t["id"] for t in json.load(f).get("_v9_trades", []) if t.get("out")}
+    except Exception:
+        return None
+
+
+def _mark_closed(before):
+    """Is run mein band hue signal pe closed_ts likho, taaki mt5_trade pending order cancel kare."""
+    if before is None:
+        return
+    with open(v9.STATE_FILE) as f:
+        state = json.load(f)
+    new = [t for t in state.get("_v9_trades", []) if t.get("out") and t["id"] not in before and "closed_ts" not in t]
+    for t in new:
+        t["closed_ts"] = int(time.time())
+    if new:
+        with open(v9.STATE_FILE, "w") as f:
+            json.dump(state, f, indent=2)
+
+
 def main():
+    before = _closed_ids()
     v16.main()
+    try:
+        _mark_closed(before)
+    except Exception as e:
+        print("v17 closed_ts error:", type(e).__name__, e)
 
 
 if __name__ == "__main__":
