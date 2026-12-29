@@ -3,47 +3,59 @@ Period: ~33.3 mahine, 7 market. Spread/slippage count nahi.
 Signal: 468 trade (~3.3 per hafta), LIMIT cancel: 108
 
 BOT JAISA CHALTA HAI (poora TP, +2R pe BE):
-468 trade | jeet 21% | haar 66% | BE 13% | avg +0.01R | total +4.6R
+468 trade | jeet 21% | haar 66% | BE 13% | avg +0.00R | total +2.0R
 
 AADHA PROFIT 1.5R PE (baaki TP tak):
-468 trade | jeet 40% | haar 59% | BE 1% | avg +0.02R | total +9.9R
+468 trade | jeet 40% | haar 59% | BE 1% | avg +0.01R | total +2.8R
 
 Quality-wise (bot jaisa):
-A+ (1:5+): 26 trade | jeet 12% | haar 69% | BE 19% | avg +0.01R | total +0.2R
-B (1:3-1:5): 26 trade | jeet 19% | haar 77% | BE 4% | avg -0.12R | total -3.0R
+A+ (1:5+): 25 trade | jeet 8% | haar 72% | BE 20% | avg -0.23R | total -5.9R
+B (1:3-1:5): 24 trade | jeet 21% | haar 75% | BE 4% | avg -0.04R | total -1.0R
 C (1:2-1:3): 37 trade | jeet 27% | haar 57% | BE 16% | avg +0.06R | total +2.2R
 
 Timeframe-wise (bot jaisa):
-H1: 343 trade | jeet 20% | haar 69% | BE 11% | avg -0.04R | total -14.1R
-H4: 102 trade | jeet 24% | haar 62% | BE 15% | avg +0.14R | total +14.3R
+H1: 342 trade | jeet 21% | haar 69% | BE 11% | avg -0.03R | total -8.7R
+H4: 103 trade | jeet 22% | haar 63% | BE 15% | avg +0.06R | total +6.2R
 D1: 14 trade | jeet 21% | haar 57% | BE 21% | avg +0.46R | total +6.5R
 W1: 9 trade | jeet 0% | haar 22% | BE 78% | avg -0.22R | total -2.0R
 
 Market-wise (bot jaisa):
 GOLD: 51 trade | jeet 31% | haar 51% | BE 18% | avg +0.48R | total +24.6R
-EURUSD: 82 trade | jeet 17% | haar 70% | BE 13% | avg -0.17R | total -14.1R
-GBPUSD: 80 trade | jeet 20% | haar 68% | BE 12% | avg -0.03R | total -2.7R
-GBPJPY: 56 trade | jeet 25% | haar 62% | BE 12% | avg +0.32R | total +17.9R
+EURUSD: 81 trade | jeet 19% | haar 68% | BE 14% | avg -0.11R | total -9.1R
+GBPUSD: 84 trade | jeet 20% | haar 68% | BE 12% | avg -0.03R | total -2.1R
+GBPJPY: 54 trade | jeet 26% | haar 61% | BE 13% | avg +0.37R | total +19.9R
 USDJPY: 50 trade | jeet 16% | haar 70% | BE 14% | avg -0.22R | total -11.0R
-BTCUSD: 64 trade | jeet 19% | haar 72% | BE 9% | avg -0.10R | total -6.6R
-ETHUSD: 85 trade | jeet 20% | haar 66% | BE 14% | avg -0.04R | total -3.5R
+BTCUSD: 63 trade | jeet 16% | haar 75% | BE 10% | avg -0.25R | total -15.9R
+ETHUSD: 85 trade | jeet 20% | haar 67% | BE 13% | avg -0.05R | total -4.4R
 
 --- CISD ENTRY (bina retest) alag se ---
-Bot jaisa: 379 trade | jeet 21% | haar 66% | BE 13% | avg +0.01R | total +5.2R
-Aadha profit 1.5R pe: 379 trade | jeet 41% | haar 58% | BE 1% | avg +0.03R | total +12.4R
-Purana chain (OB + retest): 89 trade | jeet 20% | haar 66% | BE 13% | avg -0.01R | total -0.6R
+Bot jaisa: 382 trade | jeet 21% | haar 66% | BE 13% | avg +0.02R | total +6.7R
+Aadha profit 1.5R pe: 382 trade | jeet 41% | haar 58% | BE 1% | avg +0.02R | total +7.1R
+Purana chain (OB + retest): 86 trade | jeet 20% | haar 66% | BE 14% | avg -0.05R | total -4.7R
 
 CISD timeframe-wise:
-H1: 277 trade | jeet 20% | haar 69% | BE 11% | avg -0.04R | total -11.0R
-H4: 91 trade | jeet 23% | haar 62% | BE 15% | avg +0.10R | total +9.4R
+H1: 278 trade | jeet 21% | haar 69% | BE 11% | avg -0.03R | total -7.6R
+H4: 93 trade | jeet 23% | haar 62% | BE 15% | avg +0.08R | total +7.4R
 D1: 8 trade | jeet 25% | haar 50% | BE 25% | avg +0.86R | total +6.8R
 W1: 3 trade | jeet 0% | haar 0% | BE 100% | avg +0.00R | total +0.0R
 
 CISD market-wise:
-GOLD: 37 trade | jeet 30% | haar 54% | BE 16% | avg +0.38R | total +14.1R
-EURUSD: 61 trade | jeet 16% | haar 66% | BE 18% | avg -0.10R | total -6.2R
-GBPUSD: 67 trade | jeet 22% | haar 66% | BE 12% | avg +0.07R | total +4.7R
-GBPJPY: 44 trade | jeet 20% | haar 68% | BE 11% | avg +0.10R | total +4.5R
+GOLD: 38 trade | jeet 29% | haar 55% | BE 16% | avg +0.34R | total +13.1R
+EURUSD: 62 trade | jeet 18% | haar 65% | BE 18% | avg -0.05R | total -3.2R
+GBPUSD: 70 trade | jeet 23% | haar 66% | BE 11% | avg +0.09R | total +6.2R
+GBPJPY: 42 trade | jeet 21% | haar 67% | BE 12% | avg +0.15R | total +6.5R
 USDJPY: 38 trade | jeet 16% | haar 66% | BE 18% | avg -0.17R | total -6.6R
-BTCUSD: 54 trade | jeet 20% | haar 72% | BE 7% | avg -0.11R | total -5.7R
-ETHUSD: 78 trade | jeet 22% | haar 67% | BE 12% | avg +0.01R | total +0.5R
+BTCUSD: 54 trade | jeet 19% | haar 74% | BE 7% | avg -0.16R | total -8.9R
+ETHUSD: 78 trade | jeet 22% | haar 68% | BE 10% | avg -0.01R | total -0.4R
+
+=== 4H+DAILY TEST (alag time period) ===
+
+Sab TF (poora): 468 trade | jeet 21% | haar 66% | BE 13% | avg +0.00R | total +2.0R
+  Period 1: 121 trade | jeet 23% | haar 66% | BE 11% | avg +0.18R | total +21.9R
+  Period 2: 170 trade | jeet 18% | haar 68% | BE 14% | avg -0.14R | total -23.1R
+  Period 3: 177 trade | jeet 21% | haar 64% | BE 14% | avg +0.02R | total +3.1R
+
+Sirf 4H+Daily (poora): 117 trade | jeet 22% | haar 62% | BE 15% | avg +0.11R | total +12.7R
+  Period 1: 34 trade | jeet 26% | haar 65% | BE 9% | avg +0.27R | total +9.1R
+  Period 2: 46 trade | jeet 15% | haar 65% | BE 20% | avg -0.15R | total -7.1R
+  Period 3: 37 trade | jeet 27% | haar 57% | BE 16% | avg +0.29R | total +10.7R
