@@ -6,10 +6,13 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 from datetime import datetime, timedelta
 
 MIN_MARGIN, MAX_MARGIN = 20.0, 25.0
-MAX_AGE = 20 * 60  # isse purana signal = late entry, nahi lagana
+MAX_AGE = 2 * 3600
+NEAR = 0.3  # entry se SL doori ka 30% tak = abhi market order
+LIMIT_LIFE = 24 * 3600
 TICK_WAIT = 30  # XM se price aane ka intezaar (second)
 NAMES = {"GOLD (futures)": "GOLD", "EURUSD": "EURUSD", "GBPUSD": "GBPUSD",
          "GBPJPY": "GBPJPY", "USDJPY": "USDJPY", "BTCUSD": "BTCUSD", "ETHUSD": "ETHUSD"}
@@ -78,6 +81,32 @@ def symbol_busy(mt5, name):
     return False
 
 
+def yahoo_gold():
+    """Gold futures (bot wala price) ki 1 minute candles: [(time, close)]."""
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1m&range=1d"
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(request, timeout=30) as reply:
+        res = json.load(reply)["chart"]["result"][0]
+    closes = res["indicators"]["quote"][0]["close"]
+    return [(t, c) for t, c in zip(res["timestamp"], closes) if c is not None][:-1]
+
+
+def gold_gap(mt5, symbol, tick):
+    """XM price minus bot price, dono ek hi minute ke. Na mile to None."""
+    try:
+        bot = yahoo_gold()
+        shift = round((tick.time - time.time()) / 3600) * 3600  # XM server ka time zone
+        rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M1, 0, 500)
+        xm = {int(r["time"]) - shift: float(r["close"]) for r in rates}
+        for t, c in reversed(bot):
+            minute = t - t % 60
+            if minute in xm and abs(xm[minute] - c) < 100:
+                return xm[minute] - c
+    except Exception as e:
+        print("Gold price farak nahi nikla:", e)
+    return None
+
+
 def place(mt5, sig):
     name, side = sig["name"], sig["sig"]
     tag = f"sig{sig['id']}-{int(sig['ts'])}"
@@ -98,30 +127,45 @@ def place(mt5, sig):
     buy = side == "BUY"
     price = tick.ask if buy else tick.bid
     kind = mt5.ORDER_TYPE_BUY if buy else mt5.ORDER_TYPE_SELL
-    # Bot aur XM ke price thode alag hote hain (Gold futures), isliye SL/TP ki doori same rakhi hai
+    # Gold: bot (futures) aur XM ke price ka farak jodte hain
+    gap = gold_gap(mt5, info.name, tick) if name == "GOLD (futures)" else 0.0
     sl_dist, tp_dist = abs(sig["entry"] - sig["sl"]), abs(sig["tp"] - sig["entry"])
-    moved = (price - sig["entry"]) * (1 if buy else -1)
-    if name != "GOLD (futures)" and abs(moved) > 0.3 * sl_dist:
-        print("SKIP", name, "price entry se door nikal gaya")
-        return False
-    lot = pick_lot(mt5.order_calc_margin(kind, info.name, 1.0, price),
+    entry = price if gap is None else sig["entry"] + gap  # farak na mile to pehle jaisa market order
+    sign = 1 if buy else -1
+    moved = (price - entry) * sign  # + matlab price TP ki taraf nikal chuka
+    if moved >= tp_dist or moved <= -sl_dist:
+        print("SKIP", name, "price TP/SL tak pahunch chuka")
+        return True
+    limit = moved > NEAR * sl_dist
+    # entry se behtar price mil raha ho to SL/TP asli level par hi
+    base = entry if limit or moved < 0 else price
+    if limit:
+        price = round(entry, info.digits)
+        kind = mt5.ORDER_TYPE_BUY_LIMIT if buy else mt5.ORDER_TYPE_SELL_LIMIT
+    lot = pick_lot(mt5.order_calc_margin(mt5.ORDER_TYPE_BUY if buy else mt5.ORDER_TYPE_SELL,
+                                         info.name, 1.0, price),
                    info.volume_step, info.volume_min, info.volume_max)
     if lot is None:
         print("SKIP", name, "$20-25 margin wala lot nahi banta")
         return False
-    sign = 1 if buy else -1
-    request = {"action": mt5.TRADE_ACTION_DEAL, "symbol": info.name, "volume": lot,
-               "type": kind, "price": price,
-               "sl": round(price - sign * sl_dist, info.digits),
-               "tp": round(price + sign * tp_dist, info.digits),
+    request = {"action": mt5.TRADE_ACTION_PENDING if limit else mt5.TRADE_ACTION_DEAL,
+               "symbol": info.name, "volume": lot, "type": kind, "price": price,
+               "sl": round(base - sign * sl_dist, info.digits),
+               "tp": round(base + sign * tp_dist, info.digits),
                "deviation": 50, "magic": 909090, "comment": tag,
-               "type_filling": mt5.ORDER_FILLING_FOK if info.filling_mode & 1
+               "type_filling": mt5.ORDER_FILLING_RETURN if limit
+               else mt5.ORDER_FILLING_FOK if info.filling_mode & 1
                else mt5.ORDER_FILLING_IOC if info.filling_mode & 2 else mt5.ORDER_FILLING_RETURN}
+    if limit:
+        request["type_time"] = mt5.ORDER_TIME_SPECIFIED
+        request["expiration"] = int(tick.time) + LIMIT_LIFE
     result = mt5.order_send(request)
-    if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    done = (mt5.TRADE_RETCODE_DONE, mt5.TRADE_RETCODE_PLACED)
+    if result is None or result.retcode not in done:
         print("FAIL", name, getattr(result, "retcode", None), getattr(result, "comment", mt5.last_error()))
         return False
-    print("ORDER LAG GAYA", info.name, side, "lot", lot, "SL", request["sl"], "TP", request["tp"])
+    print("LIMIT ORDER LAGA" if limit else "ORDER LAG GAYA", info.name, side, "lot", lot,
+          "price", price, "SL", request["sl"], "TP", request["tp"])
     return True
 
 
