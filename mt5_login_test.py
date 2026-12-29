@@ -9,7 +9,6 @@ import urllib.request
 import MetaTrader5 as mt5
 
 XM_URL = "https://download.mql5.com/cdn/web/xm.global.limited/mt5/xmglobal5setup.exe"
-GENERIC = r"C:\Program Files\MetaTrader 5\terminal64.exe"
 
 
 def find_xm():
@@ -21,7 +20,13 @@ def install_xm():
     if find_xm():
         return find_xm()
     try:
-        urllib.request.urlretrieve(XM_URL, "xmsetup.exe")
+        link = XM_URL
+        if os.path.exists("xm_url.txt"):
+            with open("xm_url.txt") as f:
+                link = f.read().strip() or XM_URL
+        request = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+        with urllib.request.urlopen(request, timeout=120) as reply, open("xmsetup.exe", "wb") as out:
+            out.write(reply.read())
         subprocess.Popen(["xmsetup.exe" if os.name != "nt" else r".\xmsetup.exe", "/auto"])
     except Exception as e:
         print("XM installer nahi mila:", e)
@@ -52,7 +57,10 @@ def main():
         print("FAIL: MT5 secrets missing ya login number galat hai")
         return 1
 
-    terminal = install_xm() or GENERIC
+    terminal = install_xm()
+    if not terminal:
+        print("FAIL: XM MT5 nahi mila, XM ka sahi download link chahiye")
+        return 1
     print("Terminal:", terminal)
     subprocess.run(["taskkill", "/F", "/IM", "terminal64.exe"], check=False)
 
