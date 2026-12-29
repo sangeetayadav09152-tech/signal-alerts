@@ -9,7 +9,8 @@ import time
 from datetime import datetime, timedelta
 
 MIN_MARGIN, MAX_MARGIN = 20.0, 25.0
-MAX_AGE = 2 * 3600
+MAX_AGE = 20 * 60  # isse purana signal = late entry, nahi lagana
+TICK_WAIT = 30  # XM se price aane ka intezaar (second)
 NAMES = {"GOLD (futures)": "GOLD", "EURUSD": "EURUSD", "GBPUSD": "GBPUSD",
          "GBPJPY": "GBPJPY", "USDJPY": "USDJPY", "BTCUSD": "BTCUSD", "ETHUSD": "ETHUSD"}
 
@@ -20,13 +21,26 @@ def fresh_signals(state, now):
             and 0 <= now - t["ts"] <= MAX_AGE]
 
 
+def symbol_pattern(name):
+    return re.compile("^" + NAMES[name] + r"(\.i)?#?$")
+
+
 def find_symbol(mt5, name):
-    base = NAMES[name]
-    pattern = re.compile("^" + base + r"(\.i)?#?$")
+    pattern = symbol_pattern(name)
     for s in mt5.symbols_get() or []:
         if pattern.match(s.name) and s.trade_mode == mt5.SYMBOL_TRADE_MODE_FULL:
             mt5.symbol_select(s.name, True)
             return mt5.symbol_info(s.name)
+    return None
+
+
+def get_tick(mt5, symbol):
+    """Symbol select karne ke turant baad price khali aa sakta hai, isliye thoda rukte hain."""
+    for _ in range(TICK_WAIT):
+        tick = mt5.symbol_info_tick(symbol)
+        if tick is not None and tick.ask > 0 and tick.bid > 0:
+            return tick
+        time.sleep(1)
     return None
 
 
@@ -53,18 +67,32 @@ def already_done(mt5, tag):
     return False
 
 
+def symbol_busy(mt5, name):
+    """Is pair pe koi bhi khula trade/order ho (haath se lagaya hua bhi) to True."""
+    pattern = symbol_pattern(name)
+    for items in (mt5.positions_get(), mt5.orders_get()):
+        if items is None:
+            raise RuntimeError("khule trade padh nahi paye")
+        if any(pattern.match(i.symbol) for i in items):
+            return True
+    return False
+
+
 def place(mt5, sig):
     name, side = sig["name"], sig["sig"]
     tag = f"sig{sig['id']}-{int(sig['ts'])}"
     if already_done(mt5, tag):
         print(name, "pehle hi lag chuka, skip")
         return True
+    if symbol_busy(mt5, name):
+        print(name, "pe pehle se trade khula hai, dusra nahi lagaya")
+        return True
     info = find_symbol(mt5, name)
     if info is None:
         print("SKIP", name, "XM symbol nahi mila")
         return False
-    tick = mt5.symbol_info_tick(info.name)
-    if tick is None or tick.ask <= 0:
+    tick = get_tick(mt5, info.name)
+    if tick is None:
         print("SKIP", name, "price nahi mila")
         return False
     buy = side == "BUY"
