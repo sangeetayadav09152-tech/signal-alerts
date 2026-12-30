@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 
 MIN_MARGIN, MAX_MARGIN = 20.0, 25.0
 MAX_AGE = 2 * 3600
+ARM_WINDOW = 30 * 60  # LIMIT signal aane ke itni der tak XM pe limit order lagane jao
 NEAR = 0.3  # entry se SL doori ka 30% tak = abhi market order
 LIMIT_LIFE = 24 * 3600
 CANCEL_WINDOW = 30 * 60  # signal band hone ke itni der tak pending order cancel karne jao
@@ -19,12 +20,28 @@ NAMES = {"GOLD (futures)": "GOLD", "EURUSD": "EURUSD", "GBPUSD": "GBPUSD",
          "GBPJPY": "GBPJPY", "USDJPY": "USDJPY", "BTCUSD": "BTCUSD", "ETHUSD": "ETHUSD"}
 
 
+def is_new(t, now):
+    """Order lagane layak signal: seedha/fill ho chuka, ya LIMIT signal jo abhi-abhi Telegram pe gaya."""
+    if t.get("out"):
+        return False
+    if t.get("pending"):
+        return bool(t.get("armed")) and 0 <= now - t.get("armed_ts", 0) <= ARM_WINDOW
+    return 0 <= now - t["ts"] <= MAX_AGE
+
+
 def fresh_signals(state, now):
     """Naye signal (order lagana) + abhi-abhi band hue signal (bacha pending order cancel karna)."""
     mine = [t for t in state.get("_v9_trades", []) if t.get("name") in NAMES]
     closed = [t for t in mine if t.get("out") and 0 <= now - t.get("closed_ts", 0) <= CANCEL_WINDOW]
-    new = [t for t in mine if not t.get("out") and not t.get("pending") and 0 <= now - t["ts"] <= MAX_AGE]
+    new = [t for t in mine if is_new(t, now)]
     return closed + new  # pehle cancel, phir naye
+
+
+def tag_of(sig):
+    """Order ki pehchaan. LIMIT signal ka ts fill pe badalta hai, isliye wahan armed_ts (jo nahi badalta)."""
+    if sig.get("armed_ts"):
+        return f"sig{sig['id']}-a{int(sig['armed_ts'])}"
+    return f"sig{sig['id']}-{int(sig['ts'])}"
 
 
 def symbol_pattern(name):
@@ -101,7 +118,7 @@ def gold_gap(mt5, symbol, tick):
 
 def cancel(mt5, sig):
     """Bot ke hisaab se trade khatam (TP/SL), par XM pe limit order abhi tak pending: hata do."""
-    tag = f"sig{sig['id']}-{int(sig['ts'])}"
+    tag = tag_of(sig)
     orders = mt5.orders_get()
     if orders is None:
         raise RuntimeError("pending order padh nahi paye")
@@ -120,7 +137,8 @@ def cancel(mt5, sig):
 
 def place(mt5, sig):
     name, side = sig["name"], sig["sig"]
-    tag = f"sig{sig['id']}-{int(sig['ts'])}"
+    tag = tag_of(sig)
+    pending = bool(sig.get("pending"))  # LIMIT signal: price abhi entry tak nahi aaya
     if already_done(mt5, tag):
         print(name, "pehle hi lag chuka, skip")
         return True
@@ -137,14 +155,18 @@ def place(mt5, sig):
     kind = mt5.ORDER_TYPE_BUY if buy else mt5.ORDER_TYPE_SELL
     # Gold: bot (futures) aur XM ke price ka farak jodte hain
     gap = gold_gap(mt5, info.name, tick) if name == "GOLD (futures)" else 0.0
+    if gap is None and pending:  # farak bina sahi limit level pata nahi, market order entry se pehle lag jata
+        print("SKIP", name, "Gold ka price farak nahi mila")
+        return False
     sl_dist, tp_dist = abs(sig["entry"] - sig["sl"]), abs(sig["tp"] - sig["entry"])
     entry = price if gap is None else sig["entry"] + gap  # farak na mile to pehle jaisa market order
     sign = 1 if buy else -1
-    moved = (price - entry) * sign  # + matlab price TP ki taraf nikal chuka
+    moved = (price - entry) * sign  # + matlab price TP ki taraf (entry se door)
     if moved >= tp_dist or moved <= -sl_dist:
         print("SKIP", name, "price TP/SL tak pahunch chuka")
         return True
-    limit = moved > NEAR * sl_dist
+    # LIMIT signal: entry se pehle kabhi market order nahi (broker ki kam se kam doori chhod ke)
+    limit = moved > (info.trade_stops_level * info.point if pending else NEAR * sl_dist)
     # entry se behtar price mil raha ho to SL/TP asli level par hi
     base = entry if limit or moved < 0 else price
     if limit:
@@ -165,8 +187,11 @@ def place(mt5, sig):
                else mt5.ORDER_FILLING_FOK if info.filling_mode & 1
                else mt5.ORDER_FILLING_IOC if info.filling_mode & 2 else mt5.ORDER_FILLING_RETURN}
     if limit:
+        life = LIMIT_LIFE
+        if pending:  # bot ka setup jab tak zinda, tabhi tak order
+            life = max(600, int(sig["ts"] + sig.get("ttl", LIMIT_LIFE) - time.time()))
         request["type_time"] = mt5.ORDER_TIME_SPECIFIED
-        request["expiration"] = int(tick.time) + LIMIT_LIFE
+        request["expiration"] = int(tick.time) + life
     result = mt5.order_send(request)
     done = (mt5.TRADE_RETCODE_DONE, mt5.TRADE_RETCODE_PLACED)
     if result is None or result.retcode not in done:
