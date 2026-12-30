@@ -73,17 +73,6 @@ def already_done(mt5, tag):
     return False
 
 
-def symbol_busy(mt5, name):
-    """Is pair pe koi bhi khula trade/order ho (haath se lagaya hua bhi) to True."""
-    pattern = symbol_pattern(name)
-    for items in (mt5.positions_get(), mt5.orders_get()):
-        if items is None:
-            raise RuntimeError("khule trade padh nahi paye")
-        if any(pattern.match(i.symbol) for i in items):
-            return True
-    return False
-
-
 def yahoo_gold():
     """Gold futures (bot wala price) ki 1 minute candles: [(time, close)]."""
     url = "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1m&range=1d"
@@ -134,9 +123,6 @@ def place(mt5, sig):
     tag = f"sig{sig['id']}-{int(sig['ts'])}"
     if already_done(mt5, tag):
         print(name, "pehle hi lag chuka, skip")
-        return True
-    if symbol_busy(mt5, name):
-        print(name, "pe pehle se trade khula hai, dusra nahi lagaya")
         return True
     info = find_symbol(mt5, name)
     if info is None:
