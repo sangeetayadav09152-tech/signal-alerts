@@ -33,7 +33,9 @@ def fresh_signals(state, now):
     """Naye signal (order lagana) + abhi-abhi band hue signal (bacha pending order cancel karna)."""
     mine = [t for t in state.get("_v9_trades", []) if t.get("name") in NAMES]
     closed = [t for t in mine if t.get("out") and 0 <= now - t.get("closed_ts", 0) <= CANCEL_WINDOW]
-    new = [t for t in mine if is_new(t, now)]
+    on_ts = state.get("_mgr_on_ts", 0)  # manager: "auto band" mein naye order nahi, purane signal baad mein bhi nahi
+    new = [] if state.get("_mgr_auto_off") else [
+        t for t in mine if is_new(t, now) and t.get("armed_ts", t.get("ts", 0)) >= on_ts]
     return closed + new  # pehle cancel, phir naye
 
 
