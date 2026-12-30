@@ -8,6 +8,7 @@ Backtest: repo mein backtest14_request.txt naya ho to backtest_gate us run mein 
 v14 load na ho to v13 (v12 + FIX: sweep ke baad structure break CHoCH ya BOS dono maane jate hain), phir
 v12 (v11 + LIMIT order signals), phir v11 (v10 + 1:3/1:2 achhe setups + har 4 ghante Market watch),
 phir v10 (v9 strict SMC + diagnosis + WATCH alerts + paper-trade), wo bhi na ho to seedha v9, taaki bot band na ho.
+Bot ke baad manager.py chalta hai (Telegram commands: status / report / auto band / auto chalu).
 
 TIMEFRAME NIYAM (user ke): trade sirf Weekly, Daily, 4H aur 1H pe.
   - 1H se neeche koi analysis / signal nahi.
@@ -103,3 +104,8 @@ if __name__ == "__main__":
         except Exception as e:
             print(modname, "load error, agla fallback:", type(e).__name__, e)
     bot.main()
+    try:  # manager fail ho to bhi bot ka run na tute
+        import manager
+        manager.main(v9.send)
+    except Exception as e:
+        print("manager error:", type(e).__name__)  # message nahi chhapte: usme token wala URL ho sakta hai
