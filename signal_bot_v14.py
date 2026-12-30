@@ -2,7 +2,7 @@
 
 User ne kaha: Telegram pe bakwas nahi, sirf Entry / SL / TP, poore number ke saath, aur kuch nahi.
 
-v14 KYA KARTA HAI (sirf message badalta hai, trading rules bilkul v13 wale):
+v14 KYA KARTA HAI (message badalta hai, trading rules v13 wale):
   1. Signal message ab sirf 4 line:
         🔴 SELL LIMIT | GOLD | 4H | A+
         Entry: 6089.40
@@ -14,9 +14,12 @@ v14 KYA KARTA HAI (sirf message badalta hai, trading rules bilkul v13 wale):
      WATCH alert, har 4 ghante ka Market watch, weekly / 30-din report.
      Bot ka seekhna, paper-trade tracking aur journal.csv / state.json pehle jaisa chalta rehta hai, bas message band.
 Telegram pe sirf: signal (Entry/SL/TP), TP hit, SL hit, BE, LIMIT fill / cancel.
+  4. (30 Dec, user ke kehne pe) Pair pe trade khula ho tab bhi naya signal aata hai. Sirf wahi setup
+     (same pair + TF + direction) cool time ke andar dobara nahi aata.
 
 v14 load na ho to launcher (signal_bot.py) v13 / v12 / v11 / v10 / v9 chala deta hai.
 """
+import inspect
 import re
 
 import signal_bot_v9 as v9
@@ -67,6 +70,26 @@ def send(text):
 
 
 v9.send = send
+
+
+def allow_more_trades(mod):
+    """v9.main ka "khula trade hai to naya signal nahi" rule badlo."""
+    old = 'if t["name"] == name and t["pid"] == prof["id"] and not t.get("out")):'
+    new = ('if t["name"] == name and t["pid"] == prof["id"] and not t.get("out")\n'
+           '                   and t["sig"] == r["sig"] and now - t["ts"] < prof["cool"]):')
+    try:
+        src = inspect.getsource(mod.main)
+        if src.count(old) != 1:
+            print("v14: open-trade line nahi mili, purana rule chalu")
+            return False
+        exec(compile(src.replace(old, new), mod.__file__, "exec"), mod.__dict__)
+        return True
+    except Exception as e:
+        print("v14 patch error:", type(e).__name__, e)
+        return False
+
+
+allow_more_trades(v9)
 
 
 def main():
