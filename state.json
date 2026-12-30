@@ -317,6 +317,40 @@
       "out": null,
       "res": null,
       "why": null
+    },
+    {
+      "name": "GOLD (futures)",
+      "pid": "H1",
+      "short": "1H",
+      "sig": "SELL",
+      "entry": 3574.199951171875,
+      "sl": 3586.5785661969867,
+      "tp": 3426.3928065708706,
+      "rr": 11.94,
+      "score": 3.0,
+      "f": {
+        "major_idm": false,
+        "htf2": true,
+        "deep_pd": false,
+        "fvg": true,
+        "bias_mid": false,
+        "rr_high": true
+      },
+      "mid_secs": 3600,
+      "atr_ratio": 1.04,
+      "setup": "OB+FVG",
+      "idm": "swing high (swing)",
+      "pending": true,
+      "cur": 3539.800048828125,
+      "ob_lo": 3574.199951171875,
+      "ob_hi": 3583.0,
+      "ttl": 86400,
+      "tier": "A",
+      "id": 10,
+      "ts": 1798635520,
+      "out": null,
+      "res": null,
+      "why": null
     }
   ],
   "_v9_w": {
@@ -384,13 +418,13 @@
   },
   "_v10_funnel": {
     "market_closed": 572,
-    "bias_unclear": 1183,
+    "bias_unclear": 1199,
     "sl_far": 33,
-    "no_choch": 300,
-    "ob_weak": 160,
-    "no_retest": 249,
-    "no_sweep": 101,
-    "no_ob": 114,
+    "no_choch": 303,
+    "ob_weak": 162,
+    "no_retest": 252,
+    "no_sweep": 103,
+    "no_ob": 116,
     "rr_low": 4
   },
   "_v10": true,
@@ -446,9 +480,9 @@
   },
   "_v9|GOLD (futures)|H1": {
     "sig": "SELL",
-    "ts": 1798558116
+    "ts": 1798635520
   },
-  "_v9_seq": 9,
+  "_v9_seq": 10,
   "_v9|GBPUSD|H1": {
     "sig": "SELL",
     "ts": 1798422175
@@ -458,13 +492,13 @@
     "ts": 1798608688
   },
   "_v18_funnel": {
-    "cisd_old": 2303,
-    "no_cisd": 2662,
-    "rr_low": 405,
+    "cisd_old": 2315,
+    "no_cisd": 2672,
+    "rr_low": 406,
     "SIGNAL": 9,
-    "sl_far": 115,
-    "price_moved": 359,
-    "no_sweep": 112,
+    "sl_far": 117,
+    "price_moved": 360,
+    "no_sweep": 114,
     "bad_up_tf": 144,
     "no_target": 16,
     "market_closed": 1828
