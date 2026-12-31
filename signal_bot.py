@@ -9,6 +9,7 @@ v14 load na ho to v13 (v12 + FIX: sweep ke baad structure break CHoCH ya BOS don
 v12 (v11 + LIMIT order signals), phir v11 (v10 + 1:3/1:2 achhe setups + har 4 ghante Market watch),
 phir v10 (v9 strict SMC + diagnosis + WATCH alerts + paper-trade), wo bhi na ho to seedha v9, taaki bot band na ho.
 Bot ke baad manager.py chalta hai (Telegram commands: status / report / auto band / auto chalu).
+abc_record.py setup A/B/C ka test record state.json mein rakhta hai (Telegram / order pe koi asar nahi).
 
 TIMEFRAME NIYAM (user ke): trade sirf Weekly, Daily, 4H aur 1H pe.
   - 1H se neeche koi analysis / signal nahi.
@@ -103,6 +104,11 @@ if __name__ == "__main__":
             break
         except Exception as e:
             print(modname, "load error, agla fallback:", type(e).__name__, e)
+    try:  # A/B/C test record fail ho to bhi bot chale
+        import abc_record
+        abc_record.install(v9)
+    except Exception as e:
+        print("abc record error:", type(e).__name__, e)
     bot.main()
     try:  # manager fail ho to bhi bot ka run na tute
         import manager
