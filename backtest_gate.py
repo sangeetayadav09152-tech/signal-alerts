@@ -43,6 +43,12 @@ def _patch_v18(bt):
     """backtest14 ka summary v18 ke liye: header theek + CISD entry ke alag numbers (TF-wise aur market-wise)."""
     orig = bt.summarize
 
+    try:
+        import backtest_split
+        backtest_split.install(bt)
+    except Exception as e:
+        print("split test error:", type(e).__name__, e)
+
     def summarize(results, smoke):
         text = orig(results, smoke).replace("live v13 rules", "live v18 rules (CISD entry + purana chain)")
         allt = [t for r in results.values() for t in r["trades"]]
