@@ -1,0 +1,76 @@
+HOURLY TEST: Gold futures, 5m data ~60 din, TP $1-3, SL $0.5-3, spread $0.24, 0.01 lot
+
+4H trend (EMA20) ki taraf | TP $1 SL $0.5 (barabar ke liye 49% jeet chahiye): 1122 trade, ambiguous 62%
+  bura: jeet 15% | total $-574 | aadha-1 $-276, aadha-2 $-298
+  achha: jeet 77% | total $+470 | aadha-1 $+219, aadha-2 $+251
+4H trend (EMA20) ki taraf | TP $1 SL $1 (barabar ke liye 62% jeet chahiye): 1122 trade, ambiguous 50%
+  bura: jeet 28% | total $-773 | aadha-1 $-356, aadha-2 $-418
+  achha: jeet 77% | total $+343 | aadha-1 $+150, aadha-2 $+192
+4H trend (EMA20) ki taraf | TP $1 SL $2 (barabar ke liye 75% jeet chahiye): 1122 trade, ambiguous 33%
+  bura: jeet 47% | total $-947 | aadha-1 $-435, aadha-2 $-513
+  achha: jeet 79% | total $+148 | aadha-1 $+45, aadha-2 $+102
+4H trend (EMA20) ki taraf | TP $1 SL $3 (barabar ke liye 81% jeet chahiye): 1122 trade, ambiguous 23%
+  bura: jeet 59% | total $-1003 | aadha-1 $-478, aadha-2 $-526
+  achha: jeet 81% | total $+13 | aadha-1 $-22, aadha-2 $+34
+4H trend (EMA20) ki taraf | TP $2 SL $0.5 (barabar ke liye 30% jeet chahiye): 1122 trade, ambiguous 43%
+  bura: jeet 15% | total $-415 | aadha-1 $-193, aadha-2 $-223
+  achha: jeet 58% | total $+785 | aadha-1 $+375, aadha-2 $+410
+4H trend (EMA20) ki taraf | TP $2 SL $1 (barabar ke liye 41% jeet chahiye): 1122 trade, ambiguous 32%
+  bura: jeet 26% | total $-521 | aadha-1 $-216, aadha-2 $-306
+  achha: jeet 58% | total $+571 | aadha-1 $+270, aadha-2 $+300
+4H trend (EMA20) ki taraf | TP $2 SL $2 (barabar ke liye 56% jeet chahiye): 1122 trade, ambiguous 20%
+  bura: jeet 43% | total $-601 | aadha-1 $-245, aadha-2 $-357
+  achha: jeet 63% | total $+299 | aadha-1 $+147, aadha-2 $+151
+4H trend (EMA20) ki taraf | TP $2 SL $3 (barabar ke liye 65% jeet chahiye): 1122 trade, ambiguous 13%
+  bura: jeet 54% | total $-625 | aadha-1 $-263, aadha-2 $-363
+  achha: jeet 67% | total $+100 | aadha-1 $+57, aadha-2 $+42
+4H trend (EMA20) ki taraf | TP $3 SL $0.5 (barabar ke liye 21% jeet chahiye): 1122 trade, ambiguous 30%
+  bura: jeet 13% | total $-319 | aadha-1 $-153, aadha-2 $-167
+  achha: jeet 43% | total $+839 | aadha-1 $+386, aadha-2 $+453
+4H trend (EMA20) ki taraf | TP $3 SL $1 (barabar ke liye 31% jeet chahiye): 1122 trade, ambiguous 22%
+  bura: jeet 23% | total $-375 | aadha-1 $-160, aadha-2 $-216
+  achha: jeet 45% | total $+617 | aadha-1 $+280, aadha-2 $+336
+4H trend (EMA20) ki taraf | TP $3 SL $2 (barabar ke liye 45% jeet chahiye): 1122 trade, ambiguous 13%
+  bura: jeet 38% | total $-388 | aadha-1 $-152, aadha-2 $-237
+  achha: jeet 51% | total $+352 | aadha-1 $+168, aadha-2 $+183
+4H trend (EMA20) ki taraf | TP $3 SL $3 (barabar ke liye 54% jeet chahiye): 1122 trade, ambiguous 8%
+  bura: jeet 48% | total $-425 | aadha-1 $-192, aadha-2 $-234
+  achha: jeet 56% | total $+127 | aadha-1 $+66, aadha-2 $+60
+
+pichhli 1H candle ki taraf | TP $1 SL $0.5 (barabar ke liye 49% jeet chahiye): 1122 trade, ambiguous 61%
+  bura: jeet 13% | total $-610 | aadha-1 $-294, aadha-2 $-316
+  achha: jeet 74% | total $+410 | aadha-1 $+192, aadha-2 $+218
+pichhli 1H candle ki taraf | TP $1 SL $1 (barabar ke liye 62% jeet chahiye): 1122 trade, ambiguous 50%
+  bura: jeet 24% | total $-851 | aadha-1 $-392, aadha-2 $-460
+  achha: jeet 74% | total $+265 | aadha-1 $+114, aadha-2 $+150
+pichhli 1H candle ki taraf | TP $1 SL $2 (barabar ke liye 75% jeet chahiye): 1122 trade, ambiguous 33%
+  bura: jeet 43% | total $-1070 | aadha-1 $-504, aadha-2 $-567
+  achha: jeet 76% | total $+34 | aadha-1 $-9, aadha-2 $+42
+pichhli 1H candle ki taraf | TP $1 SL $3 (barabar ke liye 81% jeet chahiye): 1122 trade, ambiguous 22%
+  bura: jeet 56% | total $-1119 | aadha-1 $-558, aadha-2 $-562
+  achha: jeet 78% | total $-123 | aadha-1 $-78, aadha-2 $-46
+pichhli 1H candle ki taraf | TP $2 SL $0.5 (barabar ke liye 30% jeet chahiye): 1122 trade, ambiguous 41%
+  bura: jeet 13% | total $-470 | aadha-1 $-220, aadha-2 $-250
+  achha: jeet 54% | total $+682 | aadha-1 $+320, aadha-2 $+362
+pichhli 1H candle ki taraf | TP $2 SL $1 (barabar ke liye 41% jeet chahiye): 1122 trade, ambiguous 32%
+  bura: jeet 22% | total $-635 | aadha-1 $-270, aadha-2 $-366
+  achha: jeet 55% | total $+448 | aadha-1 $+201, aadha-2 $+246
+pichhli 1H candle ki taraf | TP $2 SL $2 (barabar ke liye 56% jeet chahiye): 1122 trade, ambiguous 20%
+  bura: jeet 39% | total $-761 | aadha-1 $-353, aadha-2 $-409
+  achha: jeet 59% | total $+139 | aadha-1 $+39, aadha-2 $+99
+pichhli 1H candle ki taraf | TP $2 SL $3 (barabar ke liye 65% jeet chahiye): 1122 trade, ambiguous 13%
+  bura: jeet 51% | total $-800 | aadha-1 $-403, aadha-2 $-398
+  achha: jeet 64% | total $-65 | aadha-1 $-58, aadha-2 $-8
+pichhli 1H candle ki taraf | TP $3 SL $0.5 (barabar ke liye 21% jeet chahiye): 1122 trade, ambiguous 29%
+  bura: jeet 11% | total $-382 | aadha-1 $-181, aadha-2 $-202
+  achha: jeet 40% | total $+745 | aadha-1 $+320, aadha-2 $+425
+pichhli 1H candle ki taraf | TP $3 SL $1 (barabar ke liye 31% jeet chahiye): 1122 trade, ambiguous 23%
+  bura: jeet 20% | total $-511 | aadha-1 $-216, aadha-2 $-296
+  achha: jeet 42% | total $+501 | aadha-1 $+200, aadha-2 $+300
+pichhli 1H candle ki taraf | TP $3 SL $2 (barabar ke liye 45% jeet chahiye): 1122 trade, ambiguous 13%
+  bura: jeet 35% | total $-553 | aadha-1 $-267, aadha-2 $-287
+  achha: jeet 48% | total $+177 | aadha-1 $+28, aadha-2 $+148
+pichhli 1H candle ki taraf | TP $3 SL $3 (barabar ke liye 54% jeet chahiye): 1122 trade, ambiguous 8%
+  bura: jeet 45% | total $-605 | aadha-1 $-348, aadha-2 $-258
+  achha: jeet 53% | total $-53 | aadha-1 $-90, aadha-2 $+36
+
