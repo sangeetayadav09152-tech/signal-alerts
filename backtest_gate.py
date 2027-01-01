@@ -3,6 +3,7 @@
 Backtest tab chalta hai jab repo mein backtest14_request.txt ho aur uska text backtest14_started.txt se alag ho.
 Shuru karte hi marker commit + push hota hai, taaki har 15 minute wale dusre run dobara backtest na chalayein.
 Backtest chalne wale run mein bot ka normal scan nahi hota (baaki 15-minute wale run bot chalate rehte hain).
+Request text "hourly..." ho to backtest_hourly chalta hai (result backtest_hourly_result.txt).
 Request text mein "v18" ho to backtest v18 ke rules (CISD entry bina retest + purana chain) pe chalta hai,
 warna purane live rules (v13 chain) pe. v18 wale result mein alag se CISD entry ke numbers bhi aate hain.
 Result: backtest14_result.txt (repo mein commit). Telegram pe kuch nahi. Koi bhi dikkat aaye to bot normal chalta hai.
@@ -15,6 +16,7 @@ import traceback
 REQ = "backtest14_request.txt"
 STARTED = "backtest14_started.txt"
 RESULT = "backtest14_result.txt"
+HOURLY = "backtest_hourly_result.txt"
 
 
 def _git(*args):
@@ -91,6 +93,17 @@ def run_if_requested():
         except OSError:
             pass
         return False
+    if token.lower().startswith("hourly"):
+        try:
+            import backtest_hourly
+            backtest_hourly.main(HOURLY)
+        except Exception:
+            err = traceback.format_exc()
+            print(err)
+            with open(HOURLY, "w", encoding="utf-8") as f:
+                f.write("BACKTEST ERROR\n" + err[-1500:] + "\n")
+        _commit_push([HOURLY], "hourly backtest result")
+        return True
     main_mod = sys.modules.get("__main__")
     if main_mod is not None:
         sys.modules.setdefault("signal_bot", main_mod)  # launcher dobara import na ho
