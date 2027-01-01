@@ -419,14 +419,14 @@
     "ts": 1798413773
   },
   "_v10_funnel": {
-    "market_closed": 660,
-    "bias_unclear": 3775,
-    "sl_far": 165,
+    "market_closed": 664,
+    "bias_unclear": 3791,
+    "sl_far": 166,
     "no_choch": 1045,
-    "ob_weak": 569,
-    "no_retest": 501,
-    "no_sweep": 278,
-    "no_ob": 282,
+    "ob_weak": 571,
+    "no_retest": 503,
+    "no_sweep": 280,
+    "no_ob": 283,
     "rr_low": 5
   },
   "_v10": true,
@@ -494,16 +494,16 @@
     "ts": 1798608688
   },
   "_v18_funnel": {
-    "cisd_old": 4198,
-    "no_cisd": 4290,
+    "cisd_old": 4211,
+    "no_cisd": 4294,
     "rr_low": 679,
     "SIGNAL": 9,
-    "sl_far": 192,
-    "price_moved": 659,
-    "no_sweep": 289,
-    "bad_up_tf": 247,
-    "no_target": 34,
-    "market_closed": 1916,
+    "sl_far": 193,
+    "price_moved": 661,
+    "no_sweep": 291,
+    "bad_up_tf": 248,
+    "no_target": 35,
+    "market_closed": 1920,
     "minor_sweep": 4
   },
   "_v9|EURUSD|H1": {
@@ -522,5 +522,76 @@
     "sig": "BUY",
     "ts": 1798750829
   },
-  "_abc_from": 10
+  "_abc_from": 10,
+  "_d": {
+    "start": 1798795792,
+    "live": {},
+    "backtest": {
+      "all": {
+        "trades": 421,
+        "win_pct": 33,
+        "R": -4.0
+      },
+      "pairs": {
+        "GOLD (futures)": {
+          "trades": 67,
+          "win_pct": 42,
+          "R": 17.0
+        },
+        "EURUSD": {
+          "trades": 65,
+          "win_pct": 35,
+          "R": 4.0
+        },
+        "GBPUSD": {
+          "trades": 43,
+          "win_pct": 33,
+          "R": -1.0
+        },
+        "GBPJPY": {
+          "trades": 67,
+          "win_pct": 31,
+          "R": -4.0
+        },
+        "USDJPY": {
+          "trades": 55,
+          "win_pct": 33,
+          "R": -1.0
+        },
+        "BTCUSD": {
+          "trades": 65,
+          "win_pct": 34,
+          "R": 1.0
+        },
+        "ETHUSD": {
+          "trades": 59,
+          "win_pct": 22,
+          "R": -20.0
+        }
+      },
+      "periods": [
+        {
+          "trades": 136,
+          "win_pct": 31,
+          "R": -10.0
+        },
+        {
+          "trades": 136,
+          "win_pct": 31,
+          "R": -10.0
+        },
+        {
+          "trades": 149,
+          "win_pct": 37,
+          "R": 16.0
+        }
+      ],
+      "from": "2025-01-14"
+    },
+    "live_summary": {
+      "trades": 0,
+      "win_pct": 0,
+      "R": 0
+    }
+  }
 }
