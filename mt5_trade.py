@@ -18,6 +18,8 @@ CANCEL_WINDOW = 30 * 60  # signal band hone ke itni der tak pending order cancel
 TICK_WAIT = 30  # XM se price aane ka intezaar (second)
 NAMES = {"GOLD (futures)": "GOLD", "EURUSD": "EURUSD", "GBPUSD": "GBPUSD",
          "GBPJPY": "GBPJPY", "USDJPY": "USDJPY", "BTCUSD": "BTCUSD", "ETHUSD": "ETHUSD"}
+# Setup B (demo test): XM pe NAYE auto order sirf inke. Telegram signal sab pair ke pehle jaise.
+AUTO_PAIRS = ("GOLD (futures)", "GBPJPY")
 
 
 def is_new(t, now):
@@ -35,7 +37,7 @@ def fresh_signals(state, now):
     closed = [t for t in mine if t.get("out") and 0 <= now - t.get("closed_ts", 0) <= CANCEL_WINDOW]
     on_ts = state.get("_mgr_on_ts", 0)  # manager: "auto band" mein naye order nahi, purane signal baad mein bhi nahi
     new = [] if state.get("_mgr_auto_off") else [
-        t for t in mine if is_new(t, now) and t.get("armed_ts", t.get("ts", 0)) >= on_ts]
+        t for t in mine if t["name"] in AUTO_PAIRS and is_new(t, now) and t.get("armed_ts", t.get("ts", 0)) >= on_ts]
     return closed + new  # pehle cancel, phir naye
 
 
