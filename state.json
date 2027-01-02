@@ -5,7 +5,7 @@
   "USDJPY": "SELL",
   "BTCUSD": "SELL",
   "ETHUSD": "WAIT",
-  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":86,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
+  "_telegram": "200 {\"ok\":true,\"result\":{\"message_id\":87,\"from\":{\"id\":9155573396 | raw_token_len=174 token_ok=True chat_ok=True",
   "_dashkey": "GOLD (futures):UPDOWNDOWN|EURUSD:SIDEDOWNDOWN|GBPUSD:SIDEDOWNDOWN|GBPJPY:UPDOWNDOWN|USDJPY:UPUPUP|BTCUSD:SIDEDOWNDOWN|ETHUSD:DOWNDOWNDOWN",
   "_v3": true,
   "_bt_done": "v6-smc",
@@ -353,6 +353,36 @@
       "out": null,
       "res": null,
       "why": null
+    },
+    {
+      "name": "BTCUSD",
+      "pid": "H1",
+      "short": "1H",
+      "sig": "BUY",
+      "entry": 47244.8,
+      "sl": 46626.798214285714,
+      "tp": 49492.086383928574,
+      "rr": 3.64,
+      "score": 3.0,
+      "f": {
+        "major_idm": true,
+        "htf2": false,
+        "deep_pd": true,
+        "fvg": false,
+        "bias_mid": false,
+        "rr_high": false
+      },
+      "mid_secs": 3600,
+      "atr_ratio": 1.31,
+      "setup": "CISD",
+      "tier": "CISD",
+      "idm": "PDL (major)",
+      "cisd": 46902.37890625,
+      "id": 11,
+      "ts": 1798885837,
+      "out": null,
+      "res": null,
+      "why": null
     }
   ],
   "_v9_w": {
@@ -419,12 +449,12 @@
     "ts": 1798413773
   },
   "_v10_funnel": {
-    "market_closed": 2260,
-    "bias_unclear": 5275,
+    "market_closed": 2280,
+    "bias_unclear": 5282,
     "sl_far": 184,
     "no_choch": 1075,
     "ob_weak": 704,
-    "no_retest": 752,
+    "no_retest": 753,
     "no_sweep": 413,
     "no_ob": 392,
     "rr_low": 5
@@ -484,7 +514,7 @@
     "sig": "SELL",
     "ts": 1798635520
   },
-  "_v9_seq": 10,
+  "_v9_seq": 11,
   "_v9|GBPUSD|H1": {
     "sig": "SELL",
     "ts": 1798422175
@@ -494,16 +524,16 @@
     "ts": 1798841730
   },
   "_v18_funnel": {
-    "cisd_old": 5307,
-    "no_cisd": 4767,
-    "rr_low": 766,
-    "SIGNAL": 9,
+    "cisd_old": 5309,
+    "no_cisd": 4769,
+    "rr_low": 769,
+    "SIGNAL": 10,
     "sl_far": 228,
     "price_moved": 841,
     "no_sweep": 487,
     "bad_up_tf": 314,
     "no_target": 46,
-    "market_closed": 3516,
+    "market_closed": 3536,
     "minor_sweep": 16
   },
   "_v9|EURUSD|H1": {
@@ -664,5 +694,16 @@
       "win_pct": 0,
       "R": 0
     }
+  },
+  "_abc_range": [
+    [
+      "BTCUSD",
+      "H1",
+      46902.37890625
+    ]
+  ],
+  "_v9|BTCUSD|H1": {
+    "sig": "BUY",
+    "ts": 1798885837
   }
 }
