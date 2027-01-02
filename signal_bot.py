@@ -11,6 +11,7 @@ phir v10 (v9 strict SMC + diagnosis + WATCH alerts + paper-trade), wo bhi na ho 
 Bot ke baad manager.py chalta hai (Telegram commands: status / report / auto band / auto chalu).
 abc_record.py setup A/B/C ka test record state.json mein rakhta hai (Telegram / order pe koi asar nahi).
 setup_d.py (trend pullback 4H, "_d") aur setup_e.py (NR7 breakout, "_e") sirf test record hain (Telegram / order nahi).
+setup_scan.py (market scanner: forex, Gold, crypto, US stocks, "_scan") bhi sirf test record hai.
 
 TIMEFRAME NIYAM (user ke): trade sirf Weekly, Daily, 4H aur 1H pe.
   - 1H se neeche koi analysis / signal nahi.
@@ -111,7 +112,7 @@ if __name__ == "__main__":
     except Exception as e:
         print("abc record error:", type(e).__name__, e)
     bot.main()
-    for modname in ("setup_d", "setup_e"):  # test record fail ho to bhi bot ka run na tute
+    for modname in ("setup_d", "setup_e", "setup_scan"):  # test record fail ho to bhi bot ka run na tute
         try:
             __import__(modname).main(v9)
         except Exception as e:
