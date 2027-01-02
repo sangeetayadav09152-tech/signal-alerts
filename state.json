@@ -449,12 +449,12 @@
     "ts": 1798413773
   },
   "_v10_funnel": {
-    "market_closed": 2460,
-    "bias_unclear": 5345,
+    "market_closed": 2480,
+    "bias_unclear": 5352,
     "sl_far": 184,
     "no_choch": 1075,
     "ob_weak": 704,
-    "no_retest": 762,
+    "no_retest": 763,
     "no_sweep": 413,
     "no_ob": 392,
     "rr_low": 5
@@ -524,16 +524,16 @@
     "ts": 1798841730
   },
   "_v18_funnel": {
-    "cisd_old": 5327,
-    "no_cisd": 4787,
-    "rr_low": 795,
-    "SIGNAL": 19,
+    "cisd_old": 5329,
+    "no_cisd": 4789,
+    "rr_low": 797,
+    "SIGNAL": 20,
     "sl_far": 228,
-    "price_moved": 842,
+    "price_moved": 843,
     "no_sweep": 487,
     "bad_up_tf": 314,
     "no_target": 46,
-    "market_closed": 3716,
+    "market_closed": 3736,
     "minor_sweep": 16
   },
   "_v9|EURUSD|H1": {
@@ -749,62 +749,109 @@
       "BTCUSD": 1798891200,
       "ETHUSD": 1798891200
     },
-    "bt": {
-      "GOLD": [
-        [
-          1779192000,
-          4.15
-        ],
-        [
-          1797595200,
-          null
-        ]
-      ],
-      "EURUSD": [],
-      "GBPUSD": [],
-      "GBPJPY": [
-        [
-          1793592000,
-          -1.0
-        ]
-      ],
-      "USDJPY": [],
-      "AUDUSD": [
-        [
-          1739937600,
-          -1.0
-        ]
-      ],
-      "USDCAD": [],
-      "BTCUSD": [
-        [
-          1770912000,
-          -1.0
-        ]
-      ],
-      "ETHUSD": [
-        [
-          1770595200,
-          -1.0
-        ],
-        [
-          1780977600,
-          -1.0
-        ],
-        [
-          1796760000,
-          -1.0
-        ]
-      ],
-      "AAPL": [],
-      "NVDA": [],
-      "TSLA": []
-    },
     "fails": {},
     "live_summary": {
       "trades": 0,
       "win_pct": 0,
       "R": 0
+    },
+    "backtest": {
+      "all": {
+        "trades": 9,
+        "win_pct": 22,
+        "R": -0.6
+      },
+      "pairs": {
+        "GOLD": {
+          "trades": 1,
+          "win_pct": 100,
+          "R": 4.2
+        },
+        "EURUSD": {
+          "trades": 0,
+          "win_pct": 0,
+          "R": 0
+        },
+        "GBPUSD": {
+          "trades": 0,
+          "win_pct": 0,
+          "R": 0
+        },
+        "GBPJPY": {
+          "trades": 1,
+          "win_pct": 0,
+          "R": -1.0
+        },
+        "USDJPY": {
+          "trades": 0,
+          "win_pct": 0,
+          "R": 0
+        },
+        "AUDUSD": {
+          "trades": 1,
+          "win_pct": 0,
+          "R": -1.0
+        },
+        "USDCAD": {
+          "trades": 0,
+          "win_pct": 0,
+          "R": 0
+        },
+        "BTCUSD": {
+          "trades": 1,
+          "win_pct": 0,
+          "R": -1.0
+        },
+        "ETHUSD": {
+          "trades": 3,
+          "win_pct": 0,
+          "R": -3.0
+        },
+        "AAPL": {
+          "trades": 0,
+          "win_pct": 0,
+          "R": 0
+        },
+        "NVDA": {
+          "trades": 0,
+          "win_pct": 0,
+          "R": 0
+        },
+        "TSLA": {
+          "trades": 0,
+          "win_pct": 0,
+          "R": 0
+        },
+        "MSFT": {
+          "trades": 2,
+          "win_pct": 50,
+          "R": 1.2
+        },
+        "AMZN": {
+          "trades": 0,
+          "win_pct": 0,
+          "R": 0
+        }
+      },
+      "periods": [
+        {
+          "trades": 1,
+          "win_pct": 0,
+          "R": -1.0
+        },
+        {
+          "trades": 3,
+          "win_pct": 0,
+          "R": -3.0
+        },
+        {
+          "trades": 5,
+          "win_pct": 40,
+          "R": 3.4
+        }
+      ],
+      "from": "2025-02-19",
+      "skipped": []
     }
   }
 }
