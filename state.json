@@ -449,12 +449,12 @@
     "ts": 1798413773
   },
   "_v10_funnel": {
-    "market_closed": 2440,
-    "bias_unclear": 5338,
+    "market_closed": 2460,
+    "bias_unclear": 5345,
     "sl_far": 184,
     "no_choch": 1075,
     "ob_weak": 704,
-    "no_retest": 761,
+    "no_retest": 762,
     "no_sweep": 413,
     "no_ob": 392,
     "rr_low": 5
@@ -524,16 +524,16 @@
     "ts": 1798841730
   },
   "_v18_funnel": {
-    "cisd_old": 5325,
-    "no_cisd": 4785,
-    "rr_low": 793,
-    "SIGNAL": 18,
+    "cisd_old": 5327,
+    "no_cisd": 4787,
+    "rr_low": 795,
+    "SIGNAL": 19,
     "sl_far": 228,
-    "price_moved": 841,
+    "price_moved": 842,
     "no_sweep": 487,
     "bad_up_tf": 314,
     "no_target": 46,
-    "market_closed": 3696,
+    "market_closed": 3716,
     "minor_sweep": 16
   },
   "_v9|EURUSD|H1": {
@@ -796,7 +796,9 @@
           -1.0
         ]
       ],
-      "AAPL": []
+      "AAPL": [],
+      "NVDA": [],
+      "TSLA": []
     },
     "fails": {},
     "live_summary": {
