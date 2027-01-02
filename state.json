@@ -419,14 +419,14 @@
     "ts": 1798413773
   },
   "_v10_funnel": {
-    "market_closed": 1500,
-    "bias_unclear": 4905,
+    "market_closed": 1512,
+    "bias_unclear": 4915,
     "sl_far": 184,
-    "no_choch": 1055,
-    "ob_weak": 689,
-    "no_retest": 692,
-    "no_sweep": 398,
-    "no_ob": 372,
+    "no_choch": 1056,
+    "ob_weak": 690,
+    "no_retest": 694,
+    "no_sweep": 399,
+    "no_ob": 373,
     "rr_low": 5
   },
   "_v10": true,
@@ -494,16 +494,16 @@
     "ts": 1798841730
   },
   "_v18_funnel": {
-    "cisd_old": 5055,
-    "no_cisd": 4634,
+    "cisd_old": 5064,
+    "no_cisd": 4638,
     "rr_low": 735,
     "SIGNAL": 9,
     "sl_far": 219,
-    "price_moved": 801,
-    "no_sweep": 452,
+    "price_moved": 802,
+    "no_sweep": 454,
     "bad_up_tf": 314,
     "no_target": 46,
-    "market_closed": 2756,
+    "market_closed": 2768,
     "minor_sweep": 16
   },
   "_v9|EURUSD|H1": {
