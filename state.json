@@ -449,10 +449,10 @@
     "ts": 1798413773
   },
   "_v10_funnel": {
-    "market_closed": 2580,
-    "bias_unclear": 5387,
+    "market_closed": 2600,
+    "bias_unclear": 5394,
     "sl_far": 184,
-    "no_choch": 1079,
+    "no_choch": 1080,
     "ob_weak": 704,
     "no_retest": 764,
     "no_sweep": 413,
@@ -524,16 +524,16 @@
     "ts": 1798841730
   },
   "_v18_funnel": {
-    "cisd_old": 5341,
-    "no_cisd": 4804,
-    "rr_low": 810,
+    "cisd_old": 5344,
+    "no_cisd": 4807,
+    "rr_low": 812,
     "SIGNAL": 20,
     "sl_far": 228,
     "price_moved": 843,
     "no_sweep": 487,
     "bad_up_tf": 314,
     "no_target": 46,
-    "market_closed": 3836,
+    "market_closed": 3856,
     "minor_sweep": 16
   },
   "_v9|EURUSD|H1": {
