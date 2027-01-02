@@ -449,12 +449,12 @@
     "ts": 1798413773
   },
   "_v10_funnel": {
-    "market_closed": 2300,
-    "bias_unclear": 5289,
+    "market_closed": 2320,
+    "bias_unclear": 5296,
     "sl_far": 184,
     "no_choch": 1075,
     "ob_weak": 704,
-    "no_retest": 754,
+    "no_retest": 755,
     "no_sweep": 413,
     "no_ob": 392,
     "rr_low": 5
@@ -524,16 +524,16 @@
     "ts": 1798841730
   },
   "_v18_funnel": {
-    "cisd_old": 5311,
-    "no_cisd": 4771,
-    "rr_low": 772,
-    "SIGNAL": 11,
+    "cisd_old": 5313,
+    "no_cisd": 4773,
+    "rr_low": 775,
+    "SIGNAL": 12,
     "sl_far": 228,
     "price_moved": 841,
     "no_sweep": 487,
     "bad_up_tf": 314,
     "no_target": 46,
-    "market_closed": 3556,
+    "market_closed": 3576,
     "minor_sweep": 16
   },
   "_v9|EURUSD|H1": {
@@ -700,6 +700,11 @@
       "BTCUSD",
       "H1",
       46902.37890625
+    ],
+    [
+      "BTCUSD",
+      "H1",
+      46894.44140625
     ]
   ],
   "_v9|BTCUSD|H1": {
